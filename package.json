@@ -2,7 +2,7 @@
   "name": "ledgerwell-predict",
   "displayName": "LedgerWell Predict",
   "description": "Lean 4.36 formalized prediction and boundary-transfer MCP server: 16 free offline modes and 36 paid kernel-certified modes.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "trustzeledgers",
   "license": "MIT",
   "repository": "https://github.com",

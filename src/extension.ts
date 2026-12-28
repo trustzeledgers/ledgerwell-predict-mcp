@@ -211,7 +211,7 @@ function callPredictTool(
       params: {
         protocolVersion: "2024-11-05",
         capabilities: {},
-        clientInfo: { name: "vscode-ledgerwell-predict", version: "0.1.0" }
+        clientInfo: { name: "vscode-ledgerwell-predict", version: "0.1.1" }
       }
     };
     const initializedNote = { jsonrpc: "2.0", method: "notifications/initialized" };
