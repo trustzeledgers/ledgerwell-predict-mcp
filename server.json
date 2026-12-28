@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "name": "io.github.trustzeledgers/ledgerwell-predict-mcp",
+  "description": "Standalone Lean 4.36 prediction & boundary-transfer MCP (16 free offline, 36 paid).",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/trustzeledgers/ledgerwell-predict-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "github",
+      "identifier": "trustzeledgers/ledgerwell-predict-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "python3",
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp/ledgerwell_predict_mcp.py"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "LEDGERWELL_API_KEY",
+          "description": "Optional key for the 36 paid modes (fail-closed NO-RECEIPT when unset; 16 free modes never need it).",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

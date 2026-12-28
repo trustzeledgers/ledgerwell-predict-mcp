@@ -1,0 +1,5830 @@
+{
+  "schema_version": "1.0.0",
+  "name": "ledgerwell-predict-catalog",
+  "version": "0.1.0",
+  "publisher": "trustzeledgers",
+  "organization": "Ledgerwell Verification Services PLC",
+  "lean_version": "4.36",
+  "lean_sorry_count": 0,
+  "source": {
+    "file": "modes_catalog.json",
+    "catalog_version": "0.3.5",
+    "composition": "42 mode rows + 5 local tool capabilities + 4 floor-domain estimators + 1 E233 boundary-transfer coupling = 52 capabilities"
+  },
+  "total": 52,
+  "total_capabilities": 52,
+  "n_free": 16,
+  "n_paid": 36,
+  "free_count": 16,
+  "paid_count": 36,
+  "spend_gate": {
+    "env_var": "LEDGERWELL_API_KEY",
+    "issuer": "Ledgerwell Verification Services PLC",
+    "free_policy": "16 free modes execute locally offline with zero API key, zero network calls, and zero disk writes; outputs are uncertified local evaluations, never fabricated receipts.",
+    "paid_policy": "36 paid modes require LEDGERWELL_API_KEY and fail closed with NO-RECEIPT when unset or empty. Never fabricates a receipt or falls back to an unverified estimate.",
+    "no_receipt_response": {
+      "ok": false,
+      "status": "NO-RECEIPT",
+      "verdict": "NO-RECEIPT",
+      "tier": "paid",
+      "fail_closed": true,
+      "reason": "Paid prediction mode requires LEDGERWELL_API_KEY from Ledgerwell Verification Services PLC."
+    }
+  },
+  "tier_counts": {
+    "free": 16,
+    "paid": 36
+  },
+  "category_breakdown": {
+    "free": {
+      "core-baseline": 5,
+      "single-axis-floor": 5,
+      "pre-run-seal": 1,
+      "preflight-gate": 1,
+      "mode-lookup": 1,
+      "batch-mvi-planner": 1,
+      "receipt-inspection": 1,
+      "offline-boundary-floor": 1
+    },
+    "paid": {
+      "kernel-certified": 22,
+      "multi-channel-coupling": 4,
+      "tail-risk": 5,
+      "implied-volatility": 1,
+      "conjugacy": 1,
+      "cross-family-e233": 3
+    }
+  },
+  "capabilities": [
+    {
+      "id": "certify_floor",
+      "capability_id": "certify_floor",
+      "mode_id": "certify",
+      "variant": "floor",
+      "title": "certify floor",
+      "family": "core",
+      "category": "core-baseline",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline core baseline capability 'certify floor'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "the Floor Law; bias–variance (variance = A/w, bias² + Bayes noise = B)",
+      "channel_switch_route": "convert_by_channel",
+      "required_params": [],
+      "optional_params": [
+        "value",
+        "score",
+        "truth",
+        "w",
+        "exposure",
+        "group",
+        "control",
+        "threshold",
+        "predicted_B",
+        "estimand",
+        "min_effect",
+        "min_per_class",
+        "min_group_units",
+        "n_shuffle",
+        "seed",
+        "engine_version",
+        "X_block",
+        "target",
+        "self_decomp_r2",
+        "ridge_alpha"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: pair shuffle of (value, w)",
+        "verdicts: RESOLVED, SPEND, CALIBRATE, CERTIFIED-NO, CRITICAL-POINT, THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity",
+        "CriticalPoint",
+        "Receipt"
+      ],
+      "default_inputs": {
+        "A": 2.0,
+        "B": 0.5,
+        "threshold": 0.8,
+        "w_values": [
+          5.0,
+          10.0,
+          15.0,
+          20.0,
+          40.0
+        ],
+        "w_current": 20.0,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify:floor]"
+    },
+    {
+      "id": "certify_discrimination",
+      "capability_id": "certify_discrimination",
+      "mode_id": "certify",
+      "variant": "discrimination",
+      "title": "certify discrimination",
+      "family": "core",
+      "category": "core-baseline",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline core baseline capability 'certify discrimination'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "ranking (AUC / Gini), within-group",
+      "channel_switch_route": "Rule D control",
+      "required_params": [],
+      "optional_params": [
+        "value",
+        "score",
+        "truth",
+        "w",
+        "exposure",
+        "group",
+        "control",
+        "threshold",
+        "predicted_B",
+        "estimand",
+        "min_effect",
+        "min_per_class",
+        "min_group_units",
+        "n_shuffle",
+        "seed",
+        "engine_version",
+        "X_block",
+        "target",
+        "self_decomp_r2",
+        "ridge_alpha"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: score shuffle (within group)",
+        "verdicts: GREEN-LIGHT, CERTIFIED-NO, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Discrimination"
+      ],
+      "default_inputs": {
+        "score": [
+          0.15,
+          0.24,
+          0.33,
+          0.33,
+          0.58,
+          0.67,
+          0.67,
+          0.76,
+          0.18,
+          0.27,
+          0.27,
+          0.36,
+          0.32,
+          0.61,
+          0.7,
+          0.79,
+          0.21,
+          0.21,
+          0.3,
+          0.39,
+          0.55,
+          0.64,
+          0.73,
+          0.73,
+          0.15,
+          0.24,
+          0.33,
+          0.33,
+          0.58,
+          0.67,
+          0.67,
+          0.76
+        ],
+        "truth": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "group": [
+          "g0",
+          "g0",
+          "g0",
+          "g0",
+          "g0",
+          "g0",
+          "g0",
+          "g0",
+          "g1",
+          "g1",
+          "g1",
+          "g1",
+          "g1",
+          "g1",
+          "g1",
+          "g1",
+          "g2",
+          "g2",
+          "g2",
+          "g2",
+          "g2",
+          "g2",
+          "g2",
+          "g2",
+          "g3",
+          "g3",
+          "g3",
+          "g3",
+          "g3",
+          "g3",
+          "g3",
+          "g3"
+        ],
+        "threshold": 0.65,
+        "min_per_class": 2,
+        "n_shuffle": 50,
+        "seed": 42,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify:discrimination]"
+    },
+    {
+      "id": "certify_through_nuisance",
+      "capability_id": "certify_through_nuisance",
+      "mode_id": "certify_through_nuisance",
+      "variant": null,
+      "title": "certify_through_nuisance",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_through_nuisance' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "instrumental variables; Anderson–Rubin",
+      "channel_switch_route": "a stronger instrument",
+      "required_params": [
+        "y",
+        "x",
+        "z"
+      ],
+      "optional_params": [
+        "controls",
+        "threshold",
+        "estimand",
+        "grid",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: the set must be bounded only with a strong instrument",
+        "verdicts: RESOLVED (the set is the certified β), CERTIFIED-NO (not identified)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Modes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_through_nuisance:null]"
+    },
+    {
+      "id": "certify_recoverability",
+      "capability_id": "certify_recoverability",
+      "mode_id": "certify_recoverability",
+      "variant": null,
+      "title": "certify_recoverability",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_recoverability' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "random-matrix spiked covariance (BBP)",
+      "channel_switch_route": "more samples (n > p/θ²)",
+      "required_params": [
+        "X"
+      ],
+      "optional_params": [
+        "theta",
+        "n_split",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: feature decoupling null",
+        "verdicts: RESOLVED, CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Modes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_recoverability:null]"
+    },
+    {
+      "id": "certify_horizon",
+      "capability_id": "certify_horizon",
+      "mode_id": "certify_horizon",
+      "variant": null,
+      "title": "certify_horizon",
+      "family": "modes",
+      "category": "core-baseline",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline core baseline capability 'certify_horizon'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "persistence forecast skill",
+      "channel_switch_route": "—",
+      "required_params": [
+        "series"
+      ],
+      "optional_params": [
+        "max_h",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: time shuffle",
+        "verdicts: RESOLVED to h*, CERTIFIED-NO beyond"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Modes"
+      ],
+      "default_inputs": {
+        "series": [
+          0.15,
+          0.423023,
+          0.595684,
+          0.878533,
+          1.215727,
+          1.330474,
+          1.111303,
+          0.775606,
+          0.570841,
+          0.448732,
+          0.185334,
+          -0.234942,
+          -0.540702,
+          -0.522309,
+          -0.303,
+          -0.139562,
+          -0.046856,
+          0.203833,
+          0.712628,
+          1.254817,
+          1.554024,
+          1.631409,
+          1.726053,
+          1.909076,
+          1.961116,
+          1.694884,
+          1.250117,
+          0.926316,
+          0.793774,
+          0.646698,
+          0.360301,
+          0.121975,
+          0.192024,
+          0.540192,
+          0.888322,
+          1.096841,
+          1.331422,
+          1.770251,
+          2.286811,
+          2.579724,
+          2.566159,
+          2.468295,
+          2.470405,
+          2.45104,
+          2.18241,
+          1.702263,
+          1.308831,
+          1.180155,
+          1.168662,
+          1.065214,
+          0.940006,
+          1.056696,
+          1.483527,
+          1.971449,
+          2.280465,
+          2.480754,
+          2.793568,
+          3.21179,
+          3.462766,
+          3.373615,
+          3.107985,
+          2.92941,
+          2.837565,
+          2.607613
+        ],
+        "horizon": 1,
+        "threshold": 2.0,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify_horizon:null]"
+    },
+    {
+      "id": "certify_weld",
+      "capability_id": "certify_weld",
+      "mode_id": "certify_weld",
+      "variant": null,
+      "title": "certify_weld",
+      "family": "modes",
+      "category": "multi-channel-coupling",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid multi channel coupling mode 'certify_weld' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "common-factor analysis (PC1)",
+      "channel_switch_route": "legitimacy leg (E87)",
+      "required_params": [
+        "M"
+      ],
+      "optional_params": [
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: column decoupling (3 sd)",
+        "verdicts: WELD-DETECTED, NO-WELD (powered)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Weld"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_weld:null]"
+    },
+    {
+      "id": "mvi",
+      "capability_id": "mvi",
+      "mode_id": "mvi",
+      "variant": null,
+      "title": "mvi",
+      "family": "modes",
+      "category": "multi-channel-coupling",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid multi channel coupling mode 'mvi' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "value of the next measurement",
+      "channel_switch_route": "an orthogonal channel (E219)",
+      "required_params": [
+        "channels"
+      ],
+      "optional_params": [
+        "estimand",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: — (no null; a saturated channel reads CERTIFIED-NO)",
+        "verdicts: SPEND (the top channel), CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Modes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[mvi:null]"
+    },
+    {
+      "id": "certify_equilibrium",
+      "capability_id": "certify_equilibrium",
+      "mode_id": "certify_equilibrium",
+      "variant": null,
+      "title": "certify_equilibrium",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_equilibrium' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "game theory: Nash equilibrium selection",
+      "channel_switch_route": "more plays (SPEND); none past the wall",
+      "required_params": [
+        "P1"
+      ],
+      "optional_params": [
+        "P2",
+        "A",
+        "B",
+        "w",
+        "samples",
+        "z",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: payoff shuffle; a payoff-equivalent pair must certify no at any w",
+        "verdicts: RESOLVED, SPEND (w* plays), CERTIFIED-NO (the wall)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Equilibrium"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_equilibrium:null]"
+    },
+    {
+      "id": "certify_causal",
+      "capability_id": "certify_causal",
+      "mode_id": "certify_causal",
+      "variant": null,
+      "title": "certify_causal",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_causal' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "causal discovery: Markov equivalence (PC, Meek)",
+      "channel_switch_route": "the intervention set that orients the rest",
+      "required_params": [],
+      "optional_params": [
+        "data",
+        "edges",
+        "p",
+        "alpha",
+        "max_cond",
+        "intervention_targets",
+        "log_transform",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: column shuffle must collapse the skeleton",
+        "verdicts: RESOLVED, CERTIFIED-NO, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_causal:null]"
+    },
+    {
+      "id": "certify_completion",
+      "capability_id": "certify_completion",
+      "mode_id": "certify_completion",
+      "variant": null,
+      "title": "certify_completion",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_completion' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "low-rank matrix completion (Candès–Recht bar)",
+      "channel_switch_route": "more observed entries",
+      "required_params": [
+        "M"
+      ],
+      "optional_params": [
+        "rank",
+        "fracs",
+        "test_frac",
+        "threshold",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: value-shuffled matrix must not recover",
+        "verdicts: SPEND, RESOLVED, CERTIFIED-NO, CALIBRATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModesB"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_completion:null]"
+    },
+    {
+      "id": "certify_tail",
+      "capability_id": "certify_tail",
+      "mode_id": "certify_tail",
+      "variant": null,
+      "title": "certify_tail",
+      "family": "grounded",
+      "category": "tail-risk",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid tail risk mode 'certify_tail' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "extreme value theory (GPD)",
+      "channel_switch_route": "more record years (identified horizons only)",
+      "required_params": [],
+      "optional_params": [
+        "series",
+        "peaks",
+        "threshold_quantile",
+        "gap",
+        "record_years",
+        "horizons",
+        "per_year",
+        "rel_width_threshold",
+        "threshold",
+        "estimand",
+        "n_boot",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: a horizon inside a long record must not be refused",
+        "verdicts: per horizon RESOLVED / SPEND / CERTIFIED-NO; THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Tail",
+        "CriticalPoint"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_tail:null]"
+    },
+    {
+      "id": "certify_observability",
+      "capability_id": "certify_observability",
+      "mode_id": "certify_observability",
+      "variant": null,
+      "title": "certify_observability",
+      "family": "grounded",
+      "category": "core-baseline",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline core baseline capability 'certify_observability'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "control: observability Gramian, Cramér–Rao",
+      "channel_switch_route": "the sensor row that lifts the rank",
+      "required_params": [
+        "A",
+        "C"
+      ],
+      "optional_params": [
+        "steps",
+        "sensor_candidates",
+        "rel_tol",
+        "threshold",
+        "estimand",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: Gramian and PBH tests must agree, else INDETERMINATE",
+        "verdicts: RESOLVED, CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {
+        "A": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "C": [
+          [
+            1.0,
+            0.0
+          ]
+        ],
+        "threshold": 0.05,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify_observability:null]"
+    },
+    {
+      "id": "certify_queue",
+      "capability_id": "certify_queue",
+      "mode_id": "certify_queue",
+      "variant": null,
+      "title": "certify_queue",
+      "family": "grounded",
+      "category": "single-axis-floor",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline single axis floor capability 'certify_queue'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "queueing: heavy-traffic (1 − ρ)⁻²",
+      "channel_switch_route": "more observations up to N*",
+      "required_params": [
+        "interarrival",
+        "service"
+      ],
+      "optional_params": [
+        "z",
+        "budget_N",
+        "threshold",
+        "estimand",
+        "n_boot",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: a ρ = 1 stream must never certify",
+        "verdicts: RESOLVED stable/unstable, SPEND (N* ≤ budget), CERTIFIED-NO, THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Queue"
+      ],
+      "default_inputs": {
+        "interarrival": [
+          0.6,
+          1.4,
+          0.8,
+          1.2,
+          0.5,
+          1.5,
+          0.9,
+          1.1,
+          0.6,
+          1.4,
+          0.8,
+          1.2,
+          0.5,
+          1.5,
+          0.9,
+          1.1,
+          0.6,
+          1.4,
+          0.8,
+          1.2,
+          0.5,
+          1.5,
+          0.9,
+          1.1,
+          0.6,
+          1.4,
+          0.8,
+          1.2,
+          0.5,
+          1.5,
+          0.9,
+          1.1,
+          0.6,
+          1.4,
+          0.8,
+          1.2,
+          0.5,
+          1.5,
+          0.9,
+          1.1
+        ],
+        "service": [
+          0.42,
+          0.98,
+          0.56,
+          0.84,
+          0.35,
+          1.05,
+          0.63,
+          0.77,
+          0.42,
+          0.98,
+          0.56,
+          0.84,
+          0.35,
+          1.05,
+          0.63,
+          0.77,
+          0.42,
+          0.98,
+          0.56,
+          0.84,
+          0.35,
+          1.05,
+          0.63,
+          0.77,
+          0.42,
+          0.98,
+          0.56,
+          0.84,
+          0.35,
+          1.05,
+          0.63,
+          0.77,
+          0.42,
+          0.98,
+          0.56,
+          0.84,
+          0.35,
+          1.05,
+          0.63,
+          0.77
+        ],
+        "threshold": 0.85,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify_queue:null]"
+    },
+    {
+      "id": "certify_attribution",
+      "capability_id": "certify_attribution",
+      "mode_id": "certify_attribution",
+      "variant": null,
+      "title": "certify_attribution",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_attribution' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "cooperative games: Shapley, interventional vs conditional",
+      "channel_switch_route": "—",
+      "required_params": [
+        "beta",
+        "R"
+      ],
+      "optional_params": [
+        "names",
+        "K",
+        "adverse_quantile",
+        "n_syn",
+        "w",
+        "threshold",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: R = I must read flip rate 0",
+        "verdicts: RESOLVED, CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_attribution:null]"
+    },
+    {
+      "id": "certify_fairness",
+      "capability_id": "certify_fairness",
+      "mode_id": "certify_fairness",
+      "variant": null,
+      "title": "certify_fairness",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_fairness' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "fairness impossibility (calibration vs equal error rates)",
+      "channel_switch_route": "— (the group is a stratifier only)",
+      "required_params": [
+        "score",
+        "y",
+        "group"
+      ],
+      "optional_params": [
+        "thresholds",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: random group relabel must send G to about 0",
+        "verdicts: RESOLVED, CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_fairness:null]"
+    },
+    {
+      "id": "certify_privacy",
+      "capability_id": "certify_privacy",
+      "mode_id": "certify_privacy",
+      "variant": null,
+      "title": "certify_privacy",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_privacy' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "auditing machine unlearning",
+      "channel_switch_route": "a white-box process channel",
+      "required_params": [
+        "tau"
+      ],
+      "optional_params": [
+        "T_hat",
+        "var_by_w",
+        "A",
+        "B",
+        "z",
+        "process_sigma",
+        "threshold",
+        "estimand",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: an honest small-B regime must be crossable",
+        "verdicts: RESOLVED, SPEND, CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_privacy:null]"
+    },
+    {
+      "id": "certify_epi",
+      "capability_id": "certify_epi",
+      "mode_id": "certify_epi",
+      "variant": null,
+      "title": "certify_epi",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_epi' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "epidemic growth and SIR identifiability",
+      "channel_switch_route": "a serology survey pins p; contact tracing gives Tg",
+      "required_params": [
+        "incidence"
+      ],
+      "optional_params": [
+        "Tg",
+        "Tg_range",
+        "serology_attack_rate",
+        "population",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: time shuffle on r; a flat series is INDETERMINATE",
+        "verdicts: r RESOLVED, p CERTIFIED-NO, R0 RESOLVED / CALIBRATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModesB"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_epi:null]"
+    },
+    {
+      "id": "certify_portfolio",
+      "capability_id": "certify_portfolio",
+      "mode_id": "certify_portfolio",
+      "variant": null,
+      "title": "certify_portfolio",
+      "family": "grounded",
+      "category": "tail-risk",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid tail risk mode 'certify_portfolio' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "Markowitz / Kelly; optimizer's curse (Kan–Zhou)",
+      "channel_switch_route": "a regime covariate, a different signal, a shorter-memory model, not more history",
+      "required_params": [
+        "R"
+      ],
+      "optional_params": [
+        "threshold",
+        "oos_frac",
+        "T_ladder",
+        "ridge",
+        "n_null",
+        "n_block",
+        "block",
+        "estimand",
+        "seed",
+        "engine_version",
+        "ladder_ends",
+        "T_oos"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: joint time permutation (stationarity null)",
+        "verdicts: RESOLVED, SPEND (T*), CERTIFIED-NO, THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Portfolio"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_portfolio:null]"
+    },
+    {
+      "id": "certify_portfolio_ensemble",
+      "capability_id": "certify_portfolio_ensemble",
+      "mode_id": "certify_portfolio_ensemble",
+      "variant": null,
+      "title": "certify_portfolio_ensemble",
+      "family": "grounded",
+      "category": "tail-risk",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid tail risk mode 'certify_portfolio_ensemble' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the same, power face",
+      "channel_switch_route": "as above",
+      "required_params": [
+        "R"
+      ],
+      "optional_params": [
+        "threshold",
+        "subset_p",
+        "n_portfolios",
+        "oos_frac",
+        "T_ladder",
+        "ridge",
+        "n_null",
+        "n_block",
+        "block",
+        "estimand",
+        "seed",
+        "engine_version",
+        "ladder_ends",
+        "T_oos"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: the same subsets under one joint time permutation",
+        "verdicts: (see card)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Portfolio"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_portfolio_ensemble:null]"
+    },
+    {
+      "id": "certify_portfolio_rolling",
+      "capability_id": "certify_portfolio_rolling",
+      "mode_id": "certify_portfolio_rolling",
+      "variant": null,
+      "title": "certify_portfolio_rolling",
+      "family": "grounded",
+      "category": "tail-risk",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid tail risk mode 'certify_portfolio_rolling' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the same, timescale-relative",
+      "channel_switch_route": "as above",
+      "required_params": [
+        "R"
+      ],
+      "optional_params": [
+        "T_is",
+        "T_oos",
+        "step",
+        "subset_p",
+        "n_portfolios",
+        "n_null",
+        "mean_block",
+        "ridge",
+        "n_iid_diag",
+        "n_boot",
+        "threshold",
+        "century_B",
+        "century_p",
+        "record_start",
+        "prereg_sha256",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: stationary circular bootstrap; a stationary panel must not fire",
+        "verdicts: fires / does not fire (receipt against Kan–Zhou B = 0)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Portfolio"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_portfolio_rolling:null]"
+    },
+    {
+      "id": "certify_spatial",
+      "capability_id": "certify_spatial",
+      "mode_id": "certify_spatial",
+      "variant": null,
+      "title": "certify_spatial",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_spatial' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "geostatistics: variogram, kriging, Zhang infill",
+      "channel_switch_route": "a co-kriging covariate, a second modality or a wider extent, not more infill",
+      "required_params": [
+        "coords",
+        "Z"
+      ],
+      "optional_params": [
+        "threshold",
+        "latlon",
+        "standardize",
+        "n_bins",
+        "n_shuffle",
+        "w_ladder",
+        "n_boot",
+        "tblock",
+        "zhang_tol",
+        "zhang_ratio",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: coordinate shuffle must collapse the structured fraction",
+        "verdicts: RESOLVED, SPEND (w* stations), CERTIFIED-NO, CALIBRATE, THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Spatial"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_spatial:null]"
+    },
+    {
+      "id": "certify_impliedvol",
+      "capability_id": "certify_impliedvol",
+      "mode_id": "certify_impliedvol",
+      "variant": null,
+      "title": "certify_impliedvol",
+      "family": "grounded",
+      "category": "implied-volatility",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid implied volatility mode 'certify_impliedvol' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "option-implied density (Breeden–Litzenberger)",
+      "channel_switch_route": "wider strikes, a declared wing model or a second venue",
+      "required_params": [
+        "strikes",
+        "iv",
+        "forward",
+        "t_years"
+      ],
+      "optional_params": [
+        "q_tail",
+        "rel_width_threshold",
+        "threshold",
+        "n_grid",
+        "w_ladder",
+        "n_rep",
+        "n_shuffle",
+        "neg_mass_tol",
+        "caveats",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: strike ↔ IV shuffle must fail the validity gate",
+        "verdicts: per quantile RESOLVED / CERTIFIED-NO; THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "ImpliedVol"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_impliedvol:null]"
+    },
+    {
+      "id": "certify_selection",
+      "capability_id": "certify_selection",
+      "mode_id": "certify_selection",
+      "variant": null,
+      "title": "certify_selection",
+      "family": "grounded",
+      "category": "tail-risk",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid tail risk mode 'certify_selection' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "best-of-M selection (optimizer's curse across candidates)",
+      "channel_switch_route": "a longer out-of-sample record",
+      "required_params": [
+        "R"
+      ],
+      "optional_params": [
+        "oos_frac",
+        "n_null",
+        "block",
+        "threshold",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: a pure-noise panel must read CERTIFIED-NO; a planted edge must clear",
+        "verdicts: RESOLVED, SPEND (T_oos*), CERTIFIED-NO, CERTIFIED-NO (did not transfer)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Selection"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_selection:null]"
+    },
+    {
+      "id": "certify_interval",
+      "capability_id": "certify_interval",
+      "mode_id": "certify_interval",
+      "variant": null,
+      "title": "certify_interval",
+      "family": "grounded",
+      "category": "core-baseline",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline core baseline capability 'certify_interval'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "conformal prediction",
+      "channel_switch_route": "a better model or features",
+      "required_params": [
+        "X",
+        "y"
+      ],
+      "optional_params": [
+        "alpha",
+        "w_grid",
+        "n_splits",
+        "threshold",
+        "noise_sigma_declared",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: pair shuffle on the calibration axis",
+        "verdicts: RESOLVED, SPEND (w* = A/(τ − B)), CERTIFIED-NO, THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {
+        "y": [
+          0.15,
+          0.635682,
+          -0.017,
+          -0.396208,
+          0.260657,
+          0.357905,
+          -0.44062,
+          -0.436822,
+          0.282047,
+          0.051025,
+          -0.607914,
+          -0.164366,
+          0.459541,
+          -0.0397,
+          -0.418286,
+          0.290986,
+          0.579852,
+          -0.142822,
+          -0.224704,
+          0.496742,
+          0.330323,
+          -0.442251,
+          -0.189656,
+          0.401305,
+          -0.10794,
+          -0.645758,
+          -0.039157,
+          0.343544,
+          -0.318209,
+          -0.450531,
+          0.35075,
+          0.393331,
+          -0.306675,
+          -0.076307,
+          0.624688,
+          0.233654,
+          -0.389687,
+          0.098909,
+          0.501858,
+          -0.203691,
+          -0.541267,
+          0.147271,
+          0.229931,
+          -0.520393,
+          -0.407708,
+          0.357785,
+          0.128275,
+          -0.4723,
+          0.028772,
+          0.612244,
+          0.052891,
+          -0.326774,
+          0.3496,
+          0.531078,
+          -0.255798,
+          -0.329462,
+          0.363075,
+          0.141929,
+          -0.597253,
+          -0.262515,
+          0.350673,
+          -0.139283,
+          -0.581271,
+          0.103593,
+          0.475215,
+          -0.188555,
+          -0.277348,
+          0.50088,
+          0.448112,
+          -0.298121,
+          -0.07773,
+          0.547305,
+          0.070429,
+          -0.545241,
+          -0.02597,
+          0.352632,
+          -0.340483,
+          -0.579461,
+          0.178827,
+          0.268083,
+          -0.431619,
+          -0.234118,
+          0.531598,
+          0.248322,
+          -0.353319,
+          0.143282,
+          0.634563,
+          -0.014088,
+          -0.403289,
+          0.249774,
+          0.356974,
+          -0.439871,
+          -0.444611,
+          0.277779,
+          0.058137,
+          -0.603266,
+          -0.166773,
+          0.464308,
+          -0.028026,
+          -0.415285,
+          0.288137,
+          0.584706,
+          -0.137544,
+          -0.231177,
+          0.488969,
+          0.331296,
+          -0.444556,
+          -0.200857,
+          0.396144,
+          -0.10389,
+          -0.647103,
+          -0.044564,
+          0.348568,
+          -0.308131,
+          -0.449314,
+          0.350873,
+          0.402849,
+          -0.299687,
+          -0.080562,
+          0.622407,
+          0.238164,
+          -0.392799,
+          0.087645,
+          0.498014,
+          -0.202263,
+          -0.54812,
+          0.139174,
+          0.233472,
+          -0.51484,
+          -0.410323,
+          0.358932,
+          0.139474,
+          -0.465802,
+          0.026656,
+          0.615819,
+          0.061094,
+          -0.328922,
+          0.341544,
+          0.531004,
+          -0.255332,
+          -0.339397,
+          0.354337,
+          0.143809,
+          -0.597388,
+          -0.269694,
+          0.3511,
+          -0.129785,
+          -0.578058,
+          0.102189,
+          0.482912,
+          -0.178387,
+          -0.278174,
+          0.497877,
+          0.453182,
+          -0.296904,
+          -0.08748,
+          0.54094,
+          0.0719,
+          -0.550089,
+          -0.036475,
+          0.351847,
+          -0.335045,
+          -0.581562,
+          0.176432,
+          0.27695,
+          -0.422544,
+          -0.234757,
+          0.533426,
+          0.257946,
+          -0.350731,
+          0.136391,
+          0.633197,
+          -0.011279,
+          -0.410361,
+          0.238838,
+          0.356025,
+          -0.438951,
+          -0.452193,
+          0.273609,
+          0.065382,
+          -0.598389,
+          -0.169066,
+          0.469027,
+          -0.016367,
+          -0.412281,
+          0.285124,
+          0.589317,
+          -0.132388,
+          -0.237744,
+          0.481005,
+          0.332151,
+          -0.446791,
+          -0.211977,
+          0.391008,
+          -0.099693,
+          -0.648188,
+          -0.04982,
+          0.353652,
+          -0.297916,
+          -0.447985
+        ],
+        "coverage": 0.9,
+        "threshold": 1.2,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify_interval:null]"
+    },
+    {
+      "id": "certify_ceiling",
+      "capability_id": "certify_ceiling",
+      "mode_id": "certify_ceiling",
+      "variant": null,
+      "title": "certify_ceiling",
+      "family": "grounded",
+      "category": "single-axis-floor",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline single axis floor capability 'certify_ceiling'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "Bayes error (Cover–Hart 1-NN bracket)",
+      "channel_switch_route": "a new feature modality",
+      "required_params": [
+        "X",
+        "y"
+      ],
+      "optional_params": [
+        "ws",
+        "reps",
+        "threshold",
+        "analytic_bayes_declared",
+        "max_n_nn",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: label shuffle must send it to chance; a probe beating b_low is INDETERMINATE",
+        "verdicts: SPEND, CALIBRATE (model-limited), CERTIFIED-NO (data ceiling), INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {
+        "X": [
+          [
+            0.0,
+            0.2
+          ],
+          [
+            0.1683,
+            0.1081
+          ],
+          [
+            0.1819,
+            -0.0832
+          ],
+          [
+            0.0282,
+            -0.198
+          ],
+          [
+            -0.1514,
+            -0.1307
+          ],
+          [
+            -0.1918,
+            0.0567
+          ],
+          [
+            -0.0559,
+            0.192
+          ],
+          [
+            0.1314,
+            0.1508
+          ],
+          [
+            0.1979,
+            -0.0291
+          ],
+          [
+            0.0824,
+            -0.1822
+          ],
+          [
+            -0.1088,
+            -0.1678
+          ],
+          [
+            1.2,
+            1.1
+          ],
+          [
+            3.0,
+            3.2
+          ],
+          [
+            3.1683,
+            3.1081
+          ],
+          [
+            3.1819,
+            2.9168
+          ],
+          [
+            3.0282,
+            2.802
+          ],
+          [
+            2.8486,
+            2.8693
+          ],
+          [
+            2.8082,
+            3.0567
+          ],
+          [
+            2.9441,
+            3.192
+          ],
+          [
+            3.1314,
+            3.1508
+          ],
+          [
+            3.1979,
+            2.9709
+          ],
+          [
+            3.0824,
+            2.8178
+          ],
+          [
+            2.8912,
+            2.8322
+          ],
+          [
+            1.9,
+            1.8
+          ]
+        ],
+        "y": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "threshold": 0.35,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify_ceiling:null]"
+    },
+    {
+      "id": "certify_match",
+      "capability_id": "certify_match",
+      "mode_id": "certify_match",
+      "variant": null,
+      "title": "certify_match",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_match' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "matched-pair prediction: four floors (candidate, context, completion, interaction)",
+      "channel_switch_route": "measure the candidate, densify the pairs, or a trial in context",
+      "required_params": [
+        "M"
+      ],
+      "optional_params": [
+        "mask",
+        "cand_reps",
+        "cell",
+        "rank",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: within-row shuffle must collapse B_int",
+        "verdicts: RESOLVED, SPEND (candidate), SPEND (densify), CERTIFIED-NO (off-manifold)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModesB"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_match:null]"
+    },
+    {
+      "id": "certify_match_disparity",
+      "capability_id": "certify_match_disparity",
+      "mode_id": "certify_match_disparity",
+      "variant": null,
+      "title": "certify_match_disparity",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_match_disparity' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the fairness composition of `certify_match`",
+      "channel_switch_route": "—",
+      "required_params": [
+        "M",
+        "groups"
+      ],
+      "optional_params": [
+        "mask",
+        "rank",
+        "threshold",
+        "estimand",
+        "seed",
+        "n_shuffle",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: group-label shuffle",
+        "verdicts: RESOLVED, SPEND, CERTIFIED-NO, THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModesC"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_match_disparity:null]"
+    },
+    {
+      "id": "certify_legitimacy",
+      "capability_id": "certify_legitimacy",
+      "mode_id": "certify_legitimacy",
+      "variant": null,
+      "title": "certify_legitimacy",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_legitimacy' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "held-out validity of a common factor",
+      "channel_switch_route": "measure y in the residual, or a source aligned with the target",
+      "required_params": [
+        "M",
+        "y"
+      ],
+      "optional_params": [
+        "confound",
+        "w_grid",
+        "n_folds",
+        "test_frac",
+        "min_effect",
+        "gate_sd",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: target shuffle",
+        "verdicts: GREEN-LIGHT, RESOLVED, SPEND, CALIBRATE, CERTIFIED-NO (SPURIOUS / SPURIOUS-CONFOUND)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModesC"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_legitimacy:null]"
+    },
+    {
+      "id": "certify_divergence_exponent",
+      "capability_id": "certify_divergence_exponent",
+      "mode_id": "certify_divergence_exponent",
+      "variant": null,
+      "title": "certify_divergence_exponent",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_divergence_exponent' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "risk-limiting audits: polling (p = 2) vs comparison (p = 1)",
+      "channel_switch_route": "a lower-exponent channel",
+      "required_params": [],
+      "optional_params": [
+        "margins",
+        "w_star",
+        "channel",
+        "alt_channel",
+        "operating_margin",
+        "N",
+        "grid",
+        "alpha",
+        "gamma",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: pairing shuffle must collapse the slope; a flat series is INDETERMINATE",
+        "verdicts: RESOLVED (finite w*), CERTIFIED-NO, THRESHOLD-REQUIRED, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_divergence_exponent:null]"
+    },
+    {
+      "id": "certify_role_taxonomy",
+      "capability_id": "certify_role_taxonomy",
+      "mode_id": "certify_role_taxonomy",
+      "variant": null,
+      "title": "certify_role_taxonomy",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_role_taxonomy' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the role of a protected attribute in a Boolean rule",
+      "channel_switch_route": "the pivotal set + direct/total enumeration",
+      "required_params": [
+        "f",
+        "feats"
+      ],
+      "optional_params": [
+        "protected",
+        "proxy",
+        "rates",
+        "tie_proxy",
+        "necessary_frac",
+        "proxy_share_tol",
+        "struct_tol",
+        "max_enum",
+        "threshold",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": false,
+      "stop_rules": [
+        "anti-TBC: remove P's total channel: the role must collapse to IRRELEVANT",
+        "verdicts: RESOLVED, CERTIFIED-NO, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_role_taxonomy:null]"
+    },
+    {
+      "id": "certify_conjugacy",
+      "capability_id": "certify_conjugacy",
+      "mode_id": "certify_conjugacy",
+      "variant": null,
+      "title": "certify_conjugacy",
+      "family": "modes",
+      "category": "conjugacy",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid conjugacy mode 'certify_conjugacy' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "sampler dynamics ↔ static error (A = 2τ_int·σ0²)",
+      "channel_switch_route": "a window ≫ τ_int, or the symmetric estimand",
+      "required_params": [
+        "chains"
+      ],
+      "optional_params": [
+        "mults",
+        "tol",
+        "threshold",
+        "estimand",
+        "n_boot",
+        "seed",
+        "engine_version",
+        "_seal_name"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: in regime must RESOLVE; out of regime must not",
+        "verdicts: RESOLVED, CALIBRATE, CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "InverseLaw",
+        "EngineRules",
+        "FloorValidity"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_conjugacy:null]"
+    },
+    {
+      "id": "certify_eval_binding_floor",
+      "capability_id": "certify_eval_binding_floor",
+      "mode_id": "certify_eval_binding_floor",
+      "variant": null,
+      "title": "certify_eval_binding_floor",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_eval_binding_floor' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "benchmark comparison: item, numerical, construct floors",
+      "channel_switch_route": "per-task benchmark, one harness, or w* × items",
+      "required_params": [
+        "a",
+        "b",
+        "item_counts"
+      ],
+      "optional_params": [
+        "b_num",
+        "bench_names",
+        "threshold",
+        "estimand",
+        "n_null",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: a self-pair true tie must not manufacture a winner",
+        "verdicts: RESOLVED, SPEND (ITEM-BOUND), CERTIFIED-NO (CONSTRUCT / NUMERICAL)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EvalBindingFloor"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_eval_binding_floor:null]"
+    },
+    {
+      "id": "certify_fast_forward",
+      "capability_id": "certify_fast_forward",
+      "mode_id": "certify_fast_forward",
+      "variant": null,
+      "title": "certify_fast_forward",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_fast_forward' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "algebraic fast-forward of an iterated map (the residue instrument)",
+      "channel_switch_route": "—",
+      "required_params": [
+        "iterates"
+      ],
+      "optional_params": [
+        "modulus",
+        "word_bits",
+        "classes",
+        "max_order",
+        "max_order_gf2",
+        "fit_fraction",
+        "n_jumps",
+        "checkpoints",
+        "min_evidence_bits",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version",
+        "wall"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: order-permuted copies of the sequence",
+        "verdicts: RESOLVED, CERTIFIED-NO (read against the declared `wall`)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "FastForward"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_fast_forward:null]"
+    },
+    {
+      "id": "certify_between_footing",
+      "capability_id": "certify_between_footing",
+      "mode_id": "certify_between_footing",
+      "variant": null,
+      "title": "certify_between_footing",
+      "family": "core",
+      "category": "cross-family-e233",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid cross family e233 mode 'certify_between_footing' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "one estimand on two footings (registry 493)",
+      "channel_switch_route": "the footing convention, not more data",
+      "required_params": [
+        "keys_a",
+        "y_a",
+        "keys_b",
+        "y_b"
+      ],
+      "optional_params": [
+        "threshold",
+        "footing_names",
+        "replicates_a",
+        "replicates_b",
+        "keys_c",
+        "y_c",
+        "footing_name_c",
+        "min_pairs",
+        "n_boot",
+        "n_perm",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: key permutation of footing b must raise the floor",
+        "verdicts: RESOLVED, CERTIFIED-NO, CRITICAL-POINT, THRESHOLD-REQUIRED, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "BetweenFooting"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_between_footing:null]"
+    },
+    {
+      "id": "certify_two_resource",
+      "capability_id": "certify_two_resource",
+      "mode_id": "certify_two_resource",
+      "variant": null,
+      "title": "certify_two_resource",
+      "family": "core",
+      "category": "multi-channel-coupling",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid multi channel coupling mode 'certify_two_resource' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the Floor Law on two resources: x = B + A1/w1 + A2/w2",
+      "channel_switch_route": "—",
+      "required_params": [
+        "value",
+        "err",
+        "w1",
+        "w2"
+      ],
+      "optional_params": [
+        "threshold",
+        "names",
+        "n_boot",
+        "n_shuffle",
+        "seed",
+        "estimand",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: each resource permuted across cells",
+        "verdicts: RESOLVED, CERTIFIED-NO, CRITICAL-POINT, THRESHOLD-REQUIRED, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_two_resource:null]"
+    },
+    {
+      "id": "certify_currency_compare",
+      "capability_id": "certify_currency_compare",
+      "mode_id": "certify_currency_compare",
+      "variant": null,
+      "title": "certify_currency_compare",
+      "family": "core",
+      "category": "multi-channel-coupling",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid multi channel coupling mode 'certify_currency_compare' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "which currency (resource definition) fits",
+      "channel_switch_route": "—",
+      "required_params": [
+        "quantities",
+        "w1a",
+        "w1b",
+        "w2"
+      ],
+      "optional_params": [
+        "labels",
+        "n_boot",
+        "seed",
+        "estimand",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: CI over cells",
+        "verdicts: RESOLVED (PREFERS-a or b), CRITICAL-POINT, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_currency_compare:null]"
+    },
+    {
+      "id": "certify_extrapolation",
+      "capability_id": "certify_extrapolation",
+      "mode_id": "certify_extrapolation",
+      "variant": null,
+      "title": "certify_extrapolation",
+      "family": "core",
+      "category": "cross-family-e233",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid cross family e233 mode 'certify_extrapolation' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the continuum limit of a refinement study: y(a) = B + A·a^α over declared exponents α (added 2026-12-05, release 0.1.3-7f495cba)",
+      "channel_switch_route": "a finer spacing: the refinement budget a_b = ((τ² − B)/A)^(1/α) when a form routes SPEND",
+      "required_params": [
+        "a",
+        "y",
+        "alphas"
+      ],
+      "optional_params": [
+        "threshold",
+        "group",
+        "estimand",
+        "seed",
+        "n_shuffle"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: the floor mode's pair shuffle, per form",
+        "verdicts: NOT-TESTABLE, FORM-SPLIT, PER-FORM (per-form verdicts passed unchanged), EDGE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Extrapolation",
+        "FitEdge",
+        "EngineRules"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_extrapolation:null]"
+    },
+    {
+      "id": "certify_two_window",
+      "capability_id": "certify_two_window",
+      "mode_id": "certify_two_window",
+      "variant": null,
+      "title": "certify_two_window",
+      "family": "materials",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_two_window' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "learning theory: the registry 506 decision route",
+      "channel_switch_route": "the step rule decides a channel (§1A.7)",
+      "required_params": [
+        "X",
+        "y"
+      ],
+      "optional_params": [
+        "threshold",
+        "low_grid",
+        "high_grid",
+        "reps",
+        "alpha",
+        "predictor",
+        "X_knn",
+        "estimand",
+        "n_shuffle",
+        "n_perm_y",
+        "draws",
+        "seed",
+        "loo",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: target permutation must raise the high-window floor",
+        "verdicts: RESOLVED, CERTIFIED-NO, CRITICAL-POINT, THRESHOLD-REQUIRED (+ `reads.verdict_low`)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Currency",
+        "EngineRules"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_two_window:null]"
+    },
+    {
+      "id": "certify_manifold_floor",
+      "capability_id": "certify_manifold_floor",
+      "mode_id": "certify_manifold_floor",
+      "variant": null,
+      "title": "certify_manifold_floor",
+      "family": "materials",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_manifold_floor' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "composition-only floor B = E Var(y | composition)",
+      "channel_switch_route": "richer than composition (structure, a rung)",
+      "required_params": [
+        "keys",
+        "y"
+      ],
+      "optional_params": [
+        "threshold",
+        "family",
+        "pool",
+        "control",
+        "reservoir",
+        "predictor",
+        "ground_state",
+        "composition_of",
+        "families",
+        "estimand",
+        "seed",
+        "core_seed",
+        "n_shuffle",
+        "r_rep",
+        "alpha",
+        "knn_k",
+        "min_pairs",
+        "draws",
+        "return_curves",
+        "rng",
+        "rng_reservoir",
+        "rng_matched",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: the core's pair shuffle + external anti-TBC; matched polymorph control",
+        "verdicts: (see card)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_manifold_floor:null]"
+    },
+    {
+      "id": "certify_moment_floor",
+      "capability_id": "certify_moment_floor",
+      "mode_id": "certify_moment_floor",
+      "variant": null,
+      "title": "certify_moment_floor",
+      "family": "materials",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_moment_floor' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the same for magnetism, total vs local moment",
+      "channel_switch_route": "the local moment sees what the total cancels",
+      "required_params": [
+        "keys"
+      ],
+      "optional_params": [
+        "total_moment",
+        "site_moments",
+        "threshold",
+        "pools",
+        "family",
+        "local_moment",
+        "net_moment",
+        "ground_state",
+        "composition_of",
+        "families",
+        "matched_family",
+        "reservoir",
+        "predictor",
+        "estimand",
+        "seed",
+        "core_seed",
+        "n_shuffle",
+        "r_rep",
+        "min_pairs",
+        "return_curves",
+        "streams",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: as N1",
+        "verdicts: as N1"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_moment_floor:null]"
+    },
+    {
+      "id": "certify_body_order_ladder",
+      "capability_id": "certify_body_order_ladder",
+      "mode_id": "certify_body_order_ladder",
+      "variant": null,
+      "title": "certify_body_order_ladder",
+      "family": "materials",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_body_order_ladder' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "Theorem 3: a rung converts iff it carries new information",
+      "channel_switch_route": "the next new rung",
+      "required_params": [
+        "rungs"
+      ],
+      "optional_params": [
+        "taus",
+        "duplicates",
+        "shuffles",
+        "r2",
+        "rung_names",
+        "step_names",
+        "shuffle_names",
+        "duplicate_names",
+        "ladder",
+        "first_order",
+        "duplicate_band",
+        "r2_dup",
+        "margin",
+        "unit",
+        "order_word",
+        "channel_switch",
+        "resources",
+        "intervals",
+        "verify_leaves",
+        "calc",
+        "seed",
+        "max_fit",
+        "r_rep",
+        "n_shuffle",
+        "knn_k",
+        "alpha",
+        "folds",
+        "shuffle_seeds",
+        "rng",
+        "rng_dup",
+        "min_rows",
+        "interval_alpha",
+        "n_interval",
+        "return_curves",
+        "verify_band",
+        "estimand",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: the duplicate control (Corollary 3.1) and a shuffled null",
+        "verdicts: (see card)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Currency",
+        "OrderReach"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_body_order_ladder:null]"
+    },
+    {
+      "id": "certify_pin_coordinate",
+      "capability_id": "certify_pin_coordinate",
+      "mode_id": "certify_pin_coordinate",
+      "variant": null,
+      "title": "certify_pin_coordinate",
+      "family": "materials",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_pin_coordinate' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "B = E Var(y | x, composition): known parameters as arms",
+      "channel_switch_route": "—",
+      "required_params": [
+        "keys",
+        "x"
+      ],
+      "optional_params": [
+        "y",
+        "threshold",
+        "plan",
+        "family",
+        "families",
+        "license",
+        "project",
+        "return_coordinates",
+        "calibrate",
+        "ladder",
+        "estimand",
+        "seed",
+        "core_seed",
+        "rng",
+        "predictor",
+        "n_shuffle",
+        "r_rep",
+        "alpha",
+        "knn_k",
+        "min_pairs",
+        "range_gate",
+        "ood_percentile",
+        "return_curves",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: arm and target controls",
+        "verdicts: the core ladder; the license by receipt or anchor"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_pin_coordinate:null]"
+    },
+    {
+      "id": "pre_run_seal",
+      "capability_id": "pre_run_seal",
+      "mode_id": "pre_run_seal",
+      "variant": null,
+      "title": "Pre-run commitment seal",
+      "family": "catalog-tool",
+      "category": "pre-run-seal",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Create a deterministic pre-run SHA-256 seal in memory. Zero API key, zero disk writes, zero network calls.",
+      "theory_anchor": "Pre-run SHA-256 commitment over canonical JSON body (seal before execution).",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "name",
+        "data",
+        "hypothesis",
+        "sealed_at"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "Seal is additive in memory only; never overwrites and never writes to disk in this tool."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Receipt",
+        "EngineRules"
+      ],
+      "default_inputs": {
+        "name": "ledgerwell-baseline-floor",
+        "data": {
+          "axis": "general-floor",
+          "law": "A/w + B",
+          "lean_version": "4.36"
+        },
+        "hypothesis": "irreducible floor B remains below threshold under declared exposure budget"
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_create_seal]"
+    },
+    {
+      "id": "preflight_gate",
+      "capability_id": "preflight_gate",
+      "mode_id": "preflight_gate",
+      "variant": null,
+      "title": "Local preflight spend gate",
+      "family": "catalog-tool",
+      "category": "preflight-gate",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Evaluate local preflight checks for any catalog capability without spending index budget or calling any network.",
+      "theory_anchor": "Preflight before spend: threshold gate, tier gate, and index budget gate evaluated offline.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "target_capability_id",
+        "threshold",
+        "max_index_spend"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "Never mint tokens or call a live endpoint during preflight.",
+        "Paid target without API key is NO-GO fail-closed."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity"
+      ],
+      "default_inputs": {
+        "target_capability_id": "certify_floor",
+        "threshold": 0.8,
+        "max_index_spend": 1
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_preflight_gate]"
+    },
+    {
+      "id": "mode_lookup",
+      "capability_id": "mode_lookup",
+      "mode_id": "mode_lookup",
+      "variant": null,
+      "title": "Mode and capability lookup",
+      "family": "catalog-tool",
+      "category": "mode-lookup",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Look up formalized capabilities by ID, family, tier, category, or keyword over the 52-capability public catalog.",
+      "theory_anchor": "Read-only catalog lookup over formalized capability cards and Lean 4.36 module references.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "capability_id",
+        "mode_id",
+        "family",
+        "tier",
+        "query"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "Return only public metadata; never expose private parameters."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules"
+      ],
+      "default_inputs": {
+        "family": "all",
+        "tier": "all"
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_mode_card]"
+    },
+    {
+      "id": "batch_mvi_planner",
+      "capability_id": "batch_mvi_planner",
+      "mode_id": "batch_mvi_planner",
+      "variant": null,
+      "title": "Batch MVI planner",
+      "family": "catalog-tool",
+      "category": "batch-mvi-planner",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Rank and cap a batch of candidate measurements by deterministic MVI score A/(w^2*cost) locally and offline.",
+      "theory_anchor": "Minimum viable information ranking: MVI = A / (w^2 * cost) under an index spend cap.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "candidates",
+        "max_index_spend"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "Defer candidates exceeding max_index_spend.",
+        "Defer candidates missing valid MVI parameters."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Modes"
+      ],
+      "default_inputs": {
+        "candidates": [
+          {
+            "name": "axis-floor-a",
+            "capability_id": "certify_floor",
+            "A": 2.0,
+            "w": 10.0,
+            "cost": 1.0
+          },
+          {
+            "name": "axis-floor-b",
+            "capability_id": "certify_interval",
+            "A": 4.0,
+            "w": 8.0,
+            "cost": 1.0
+          },
+          {
+            "name": "axis-queue",
+            "capability_id": "certify_queue",
+            "A": 1.5,
+            "w": 5.0,
+            "cost": 2.0
+          },
+          {
+            "name": "axis-obs",
+            "capability_id": "certify_observability",
+            "A": 3.0,
+            "w": 12.0,
+            "cost": 1.0
+          }
+        ],
+        "max_index_spend": 2
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_batch_planner]"
+    },
+    {
+      "id": "receipt_inspect",
+      "capability_id": "receipt_inspect",
+      "mode_id": "receipt_inspect",
+      "variant": null,
+      "title": "Receipt read-order inspection",
+      "family": "catalog-tool",
+      "category": "receipt-inspection",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Inspect a receipt's verdicts in strict read order and return routes and next actions without network or API key.",
+      "theory_anchor": "Read order: anti-TBC/separation -> P4/validity -> B_ci vs threshold -> verdict -> E233/convert_by_channel -> evidence tier.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "receipt"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "Terminal non-retry verdicts are never retried.",
+        "Inspection is structural only; verify signatures with predict_verify_receipt."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Receipt",
+        "FloorValidity"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_receipt_inspect]"
+    },
+    {
+      "id": "floor_general",
+      "capability_id": "floor_general",
+      "mode_id": "floor_general",
+      "variant": null,
+      "title": "General offline boundary floor",
+      "family": "catalog-tool",
+      "category": "offline-boundary-floor",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline single-axis floor estimator for general-floor: computes w*, floor breach, and budget headroom locally.",
+      "theory_anchor": "Single-axis floor law A/w + B with admissible budget w* = A/(threshold^2 - B) and anti-TBC gate.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "A",
+        "B",
+        "B_ci_upper",
+        "threshold",
+        "w_current",
+        "anti_tbc_separates"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti_tbc_separates=false returns CERTIFIED-NO (axis does not convert).",
+        "B_ci_upper > threshold or B > threshold returns CERTIFIED-NO (irreducible floor breach).",
+        "threshold^2 <= B returns THRESHOLD-REQUIRED (no admissible budget)."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "FloorValidity",
+        "EngineRules",
+        "CriticalPoint"
+      ],
+      "default_inputs": {
+        "domain": "general-floor",
+        "A": 0.4,
+        "B": 0.05,
+        "B_ci_upper": 0.08,
+        "threshold": 0.5,
+        "w_current": 2.5,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_zirconolite_floor]#general-floor"
+    },
+    {
+      "id": "floor_zirconolite_durability",
+      "capability_id": "floor_zirconolite_durability",
+      "mode_id": "floor_zirconolite_durability",
+      "variant": null,
+      "title": "Zirconolite durability floor estimator",
+      "family": "catalog-tool",
+      "category": "single-axis-floor",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline single-axis floor estimator for zirconolite-durability: computes w*, floor breach, and budget headroom locally.",
+      "theory_anchor": "Single-axis floor law A/w + B with admissible budget w* = A/(threshold^2 - B) and anti-TBC gate.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "A",
+        "B",
+        "B_ci_upper",
+        "threshold",
+        "w_current",
+        "anti_tbc_separates"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti_tbc_separates=false returns CERTIFIED-NO (axis does not convert).",
+        "B_ci_upper > threshold or B > threshold returns CERTIFIED-NO (irreducible floor breach).",
+        "threshold^2 <= B returns THRESHOLD-REQUIRED (no admissible budget)."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "FloorValidity",
+        "EngineRules",
+        "CriticalPoint"
+      ],
+      "default_inputs": {
+        "domain": "zirconolite-durability",
+        "A": 0.4,
+        "B": 0.05,
+        "B_ci_upper": 0.08,
+        "threshold": 0.5,
+        "w_current": 2.5,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_zirconolite_floor]#zirconolite-durability"
+    },
+    {
+      "id": "floor_certificate_longevity",
+      "capability_id": "floor_certificate_longevity",
+      "mode_id": "floor_certificate_longevity",
+      "variant": null,
+      "title": "Certificate longevity floor estimator",
+      "family": "catalog-tool",
+      "category": "single-axis-floor",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline single-axis floor estimator for certificate-longevity: computes w*, floor breach, and budget headroom locally.",
+      "theory_anchor": "Single-axis floor law A/w + B with admissible budget w* = A/(threshold^2 - B) and anti-TBC gate.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "A",
+        "B",
+        "B_ci_upper",
+        "threshold",
+        "w_current",
+        "anti_tbc_separates"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti_tbc_separates=false returns CERTIFIED-NO (axis does not convert).",
+        "B_ci_upper > threshold or B > threshold returns CERTIFIED-NO (irreducible floor breach).",
+        "threshold^2 <= B returns THRESHOLD-REQUIRED (no admissible budget)."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "FloorValidity",
+        "EngineRules",
+        "Receipt"
+      ],
+      "default_inputs": {
+        "domain": "certificate-longevity",
+        "A": 0.4,
+        "B": 0.05,
+        "B_ci_upper": 0.08,
+        "threshold": 0.5,
+        "w_current": 2.5,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_zirconolite_floor]#certificate-longevity"
+    },
+    {
+      "id": "floor_sensor_observability",
+      "capability_id": "floor_sensor_observability",
+      "mode_id": "floor_sensor_observability",
+      "variant": null,
+      "title": "Sensor observability floor estimator",
+      "family": "catalog-tool",
+      "category": "single-axis-floor",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline single-axis floor estimator for sensor-observability: computes w*, floor breach, and budget headroom locally.",
+      "theory_anchor": "Single-axis floor law A/w + B with admissible budget w* = A/(threshold^2 - B) and anti-TBC gate.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "A",
+        "B",
+        "B_ci_upper",
+        "threshold",
+        "w_current",
+        "anti_tbc_separates"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti_tbc_separates=false returns CERTIFIED-NO (axis does not convert).",
+        "B_ci_upper > threshold or B > threshold returns CERTIFIED-NO (irreducible floor breach).",
+        "threshold^2 <= B returns THRESHOLD-REQUIRED (no admissible budget)."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "FloorValidity",
+        "EngineRules"
+      ],
+      "default_inputs": {
+        "domain": "sensor-observability",
+        "A": 0.4,
+        "B": 0.05,
+        "B_ci_upper": 0.08,
+        "threshold": 0.5,
+        "w_current": 2.5,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_zirconolite_floor]#sensor-observability"
+    },
+    {
+      "id": "e233_boundary_transfer",
+      "capability_id": "e233_boundary_transfer",
+      "mode_id": "carbon_registry_audit",
+      "variant": "back-and-forward",
+      "title": "E233 cross-family boundary transfer coupling",
+      "family": "coupling",
+      "category": "cross-family-e233",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid E233 boundary-transfer and registry coupling mode. Verifies predicted_B against B within the 25% relative-gap band (E233 band) alongside double-count, baseline, and floor gates with live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset.",
+      "theory_anchor": "A/w + B floor for baseline/permanence, weakest-leg conservation composition, and serial/parity double-count exclusion; E233 boundary transfer band |predicted_B - B| / |B| <= 0.25",
+      "channel_switch_route": "convert_by_channel",
+      "required_params": [
+        "audit_direction",
+        "registry_name",
+        "project_id",
+        "serial_records"
+      ],
+      "optional_params": [
+        "baseline_fit",
+        "commitment_sha256",
+        "predicted_B"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "NO-RECEIPT when LEDGERWELL_API_KEY is unset or empty (fail-closed).",
+        "E233-REFUSED when |predicted_B - B| / |B| > 0.25.",
+        "DOUBLE-COUNT-REFUSED or CERTIFIED-NO halts certification without issuing a receipt."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity",
+        "Receipt",
+        "Spatial",
+        "Conservation",
+        "ConservationCheck"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:carbon_registry_coupling (E233 boundary transfer)"
+    }
+  ],
+  "modes": [
+    {
+      "id": "certify_floor",
+      "capability_id": "certify_floor",
+      "mode_id": "certify",
+      "variant": "floor",
+      "title": "certify floor",
+      "family": "core",
+      "category": "core-baseline",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline core baseline capability 'certify floor'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "the Floor Law; bias–variance (variance = A/w, bias² + Bayes noise = B)",
+      "channel_switch_route": "convert_by_channel",
+      "required_params": [],
+      "optional_params": [
+        "value",
+        "score",
+        "truth",
+        "w",
+        "exposure",
+        "group",
+        "control",
+        "threshold",
+        "predicted_B",
+        "estimand",
+        "min_effect",
+        "min_per_class",
+        "min_group_units",
+        "n_shuffle",
+        "seed",
+        "engine_version",
+        "X_block",
+        "target",
+        "self_decomp_r2",
+        "ridge_alpha"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: pair shuffle of (value, w)",
+        "verdicts: RESOLVED, SPEND, CALIBRATE, CERTIFIED-NO, CRITICAL-POINT, THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity",
+        "CriticalPoint",
+        "Receipt"
+      ],
+      "default_inputs": {
+        "A": 2.0,
+        "B": 0.5,
+        "threshold": 0.8,
+        "w_values": [
+          5.0,
+          10.0,
+          15.0,
+          20.0,
+          40.0
+        ],
+        "w_current": 20.0,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify:floor]"
+    },
+    {
+      "id": "certify_discrimination",
+      "capability_id": "certify_discrimination",
+      "mode_id": "certify",
+      "variant": "discrimination",
+      "title": "certify discrimination",
+      "family": "core",
+      "category": "core-baseline",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline core baseline capability 'certify discrimination'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "ranking (AUC / Gini), within-group",
+      "channel_switch_route": "Rule D control",
+      "required_params": [],
+      "optional_params": [
+        "value",
+        "score",
+        "truth",
+        "w",
+        "exposure",
+        "group",
+        "control",
+        "threshold",
+        "predicted_B",
+        "estimand",
+        "min_effect",
+        "min_per_class",
+        "min_group_units",
+        "n_shuffle",
+        "seed",
+        "engine_version",
+        "X_block",
+        "target",
+        "self_decomp_r2",
+        "ridge_alpha"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: score shuffle (within group)",
+        "verdicts: GREEN-LIGHT, CERTIFIED-NO, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Discrimination"
+      ],
+      "default_inputs": {
+        "score": [
+          0.15,
+          0.24,
+          0.33,
+          0.33,
+          0.58,
+          0.67,
+          0.67,
+          0.76,
+          0.18,
+          0.27,
+          0.27,
+          0.36,
+          0.32,
+          0.61,
+          0.7,
+          0.79,
+          0.21,
+          0.21,
+          0.3,
+          0.39,
+          0.55,
+          0.64,
+          0.73,
+          0.73,
+          0.15,
+          0.24,
+          0.33,
+          0.33,
+          0.58,
+          0.67,
+          0.67,
+          0.76
+        ],
+        "truth": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "group": [
+          "g0",
+          "g0",
+          "g0",
+          "g0",
+          "g0",
+          "g0",
+          "g0",
+          "g0",
+          "g1",
+          "g1",
+          "g1",
+          "g1",
+          "g1",
+          "g1",
+          "g1",
+          "g1",
+          "g2",
+          "g2",
+          "g2",
+          "g2",
+          "g2",
+          "g2",
+          "g2",
+          "g2",
+          "g3",
+          "g3",
+          "g3",
+          "g3",
+          "g3",
+          "g3",
+          "g3",
+          "g3"
+        ],
+        "threshold": 0.65,
+        "min_per_class": 2,
+        "n_shuffle": 50,
+        "seed": 42,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify:discrimination]"
+    },
+    {
+      "id": "certify_through_nuisance",
+      "capability_id": "certify_through_nuisance",
+      "mode_id": "certify_through_nuisance",
+      "variant": null,
+      "title": "certify_through_nuisance",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_through_nuisance' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "instrumental variables; Anderson–Rubin",
+      "channel_switch_route": "a stronger instrument",
+      "required_params": [
+        "y",
+        "x",
+        "z"
+      ],
+      "optional_params": [
+        "controls",
+        "threshold",
+        "estimand",
+        "grid",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: the set must be bounded only with a strong instrument",
+        "verdicts: RESOLVED (the set is the certified β), CERTIFIED-NO (not identified)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Modes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_through_nuisance:null]"
+    },
+    {
+      "id": "certify_recoverability",
+      "capability_id": "certify_recoverability",
+      "mode_id": "certify_recoverability",
+      "variant": null,
+      "title": "certify_recoverability",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_recoverability' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "random-matrix spiked covariance (BBP)",
+      "channel_switch_route": "more samples (n > p/θ²)",
+      "required_params": [
+        "X"
+      ],
+      "optional_params": [
+        "theta",
+        "n_split",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: feature decoupling null",
+        "verdicts: RESOLVED, CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Modes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_recoverability:null]"
+    },
+    {
+      "id": "certify_horizon",
+      "capability_id": "certify_horizon",
+      "mode_id": "certify_horizon",
+      "variant": null,
+      "title": "certify_horizon",
+      "family": "modes",
+      "category": "core-baseline",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline core baseline capability 'certify_horizon'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "persistence forecast skill",
+      "channel_switch_route": "—",
+      "required_params": [
+        "series"
+      ],
+      "optional_params": [
+        "max_h",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: time shuffle",
+        "verdicts: RESOLVED to h*, CERTIFIED-NO beyond"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Modes"
+      ],
+      "default_inputs": {
+        "series": [
+          0.15,
+          0.423023,
+          0.595684,
+          0.878533,
+          1.215727,
+          1.330474,
+          1.111303,
+          0.775606,
+          0.570841,
+          0.448732,
+          0.185334,
+          -0.234942,
+          -0.540702,
+          -0.522309,
+          -0.303,
+          -0.139562,
+          -0.046856,
+          0.203833,
+          0.712628,
+          1.254817,
+          1.554024,
+          1.631409,
+          1.726053,
+          1.909076,
+          1.961116,
+          1.694884,
+          1.250117,
+          0.926316,
+          0.793774,
+          0.646698,
+          0.360301,
+          0.121975,
+          0.192024,
+          0.540192,
+          0.888322,
+          1.096841,
+          1.331422,
+          1.770251,
+          2.286811,
+          2.579724,
+          2.566159,
+          2.468295,
+          2.470405,
+          2.45104,
+          2.18241,
+          1.702263,
+          1.308831,
+          1.180155,
+          1.168662,
+          1.065214,
+          0.940006,
+          1.056696,
+          1.483527,
+          1.971449,
+          2.280465,
+          2.480754,
+          2.793568,
+          3.21179,
+          3.462766,
+          3.373615,
+          3.107985,
+          2.92941,
+          2.837565,
+          2.607613
+        ],
+        "horizon": 1,
+        "threshold": 2.0,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify_horizon:null]"
+    },
+    {
+      "id": "certify_weld",
+      "capability_id": "certify_weld",
+      "mode_id": "certify_weld",
+      "variant": null,
+      "title": "certify_weld",
+      "family": "modes",
+      "category": "multi-channel-coupling",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid multi channel coupling mode 'certify_weld' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "common-factor analysis (PC1)",
+      "channel_switch_route": "legitimacy leg (E87)",
+      "required_params": [
+        "M"
+      ],
+      "optional_params": [
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: column decoupling (3 sd)",
+        "verdicts: WELD-DETECTED, NO-WELD (powered)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Weld"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_weld:null]"
+    },
+    {
+      "id": "mvi",
+      "capability_id": "mvi",
+      "mode_id": "mvi",
+      "variant": null,
+      "title": "mvi",
+      "family": "modes",
+      "category": "multi-channel-coupling",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid multi channel coupling mode 'mvi' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "value of the next measurement",
+      "channel_switch_route": "an orthogonal channel (E219)",
+      "required_params": [
+        "channels"
+      ],
+      "optional_params": [
+        "estimand",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: — (no null; a saturated channel reads CERTIFIED-NO)",
+        "verdicts: SPEND (the top channel), CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Modes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[mvi:null]"
+    },
+    {
+      "id": "certify_equilibrium",
+      "capability_id": "certify_equilibrium",
+      "mode_id": "certify_equilibrium",
+      "variant": null,
+      "title": "certify_equilibrium",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_equilibrium' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "game theory: Nash equilibrium selection",
+      "channel_switch_route": "more plays (SPEND); none past the wall",
+      "required_params": [
+        "P1"
+      ],
+      "optional_params": [
+        "P2",
+        "A",
+        "B",
+        "w",
+        "samples",
+        "z",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: payoff shuffle; a payoff-equivalent pair must certify no at any w",
+        "verdicts: RESOLVED, SPEND (w* plays), CERTIFIED-NO (the wall)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Equilibrium"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_equilibrium:null]"
+    },
+    {
+      "id": "certify_causal",
+      "capability_id": "certify_causal",
+      "mode_id": "certify_causal",
+      "variant": null,
+      "title": "certify_causal",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_causal' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "causal discovery: Markov equivalence (PC, Meek)",
+      "channel_switch_route": "the intervention set that orients the rest",
+      "required_params": [],
+      "optional_params": [
+        "data",
+        "edges",
+        "p",
+        "alpha",
+        "max_cond",
+        "intervention_targets",
+        "log_transform",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: column shuffle must collapse the skeleton",
+        "verdicts: RESOLVED, CERTIFIED-NO, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_causal:null]"
+    },
+    {
+      "id": "certify_completion",
+      "capability_id": "certify_completion",
+      "mode_id": "certify_completion",
+      "variant": null,
+      "title": "certify_completion",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_completion' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "low-rank matrix completion (Candès–Recht bar)",
+      "channel_switch_route": "more observed entries",
+      "required_params": [
+        "M"
+      ],
+      "optional_params": [
+        "rank",
+        "fracs",
+        "test_frac",
+        "threshold",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: value-shuffled matrix must not recover",
+        "verdicts: SPEND, RESOLVED, CERTIFIED-NO, CALIBRATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModesB"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_completion:null]"
+    },
+    {
+      "id": "certify_tail",
+      "capability_id": "certify_tail",
+      "mode_id": "certify_tail",
+      "variant": null,
+      "title": "certify_tail",
+      "family": "grounded",
+      "category": "tail-risk",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid tail risk mode 'certify_tail' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "extreme value theory (GPD)",
+      "channel_switch_route": "more record years (identified horizons only)",
+      "required_params": [],
+      "optional_params": [
+        "series",
+        "peaks",
+        "threshold_quantile",
+        "gap",
+        "record_years",
+        "horizons",
+        "per_year",
+        "rel_width_threshold",
+        "threshold",
+        "estimand",
+        "n_boot",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: a horizon inside a long record must not be refused",
+        "verdicts: per horizon RESOLVED / SPEND / CERTIFIED-NO; THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Tail",
+        "CriticalPoint"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_tail:null]"
+    },
+    {
+      "id": "certify_observability",
+      "capability_id": "certify_observability",
+      "mode_id": "certify_observability",
+      "variant": null,
+      "title": "certify_observability",
+      "family": "grounded",
+      "category": "core-baseline",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline core baseline capability 'certify_observability'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "control: observability Gramian, Cramér–Rao",
+      "channel_switch_route": "the sensor row that lifts the rank",
+      "required_params": [
+        "A",
+        "C"
+      ],
+      "optional_params": [
+        "steps",
+        "sensor_candidates",
+        "rel_tol",
+        "threshold",
+        "estimand",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: Gramian and PBH tests must agree, else INDETERMINATE",
+        "verdicts: RESOLVED, CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {
+        "A": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "C": [
+          [
+            1.0,
+            0.0
+          ]
+        ],
+        "threshold": 0.05,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify_observability:null]"
+    },
+    {
+      "id": "certify_queue",
+      "capability_id": "certify_queue",
+      "mode_id": "certify_queue",
+      "variant": null,
+      "title": "certify_queue",
+      "family": "grounded",
+      "category": "single-axis-floor",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline single axis floor capability 'certify_queue'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "queueing: heavy-traffic (1 − ρ)⁻²",
+      "channel_switch_route": "more observations up to N*",
+      "required_params": [
+        "interarrival",
+        "service"
+      ],
+      "optional_params": [
+        "z",
+        "budget_N",
+        "threshold",
+        "estimand",
+        "n_boot",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: a ρ = 1 stream must never certify",
+        "verdicts: RESOLVED stable/unstable, SPEND (N* ≤ budget), CERTIFIED-NO, THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Queue"
+      ],
+      "default_inputs": {
+        "interarrival": [
+          0.6,
+          1.4,
+          0.8,
+          1.2,
+          0.5,
+          1.5,
+          0.9,
+          1.1,
+          0.6,
+          1.4,
+          0.8,
+          1.2,
+          0.5,
+          1.5,
+          0.9,
+          1.1,
+          0.6,
+          1.4,
+          0.8,
+          1.2,
+          0.5,
+          1.5,
+          0.9,
+          1.1,
+          0.6,
+          1.4,
+          0.8,
+          1.2,
+          0.5,
+          1.5,
+          0.9,
+          1.1,
+          0.6,
+          1.4,
+          0.8,
+          1.2,
+          0.5,
+          1.5,
+          0.9,
+          1.1
+        ],
+        "service": [
+          0.42,
+          0.98,
+          0.56,
+          0.84,
+          0.35,
+          1.05,
+          0.63,
+          0.77,
+          0.42,
+          0.98,
+          0.56,
+          0.84,
+          0.35,
+          1.05,
+          0.63,
+          0.77,
+          0.42,
+          0.98,
+          0.56,
+          0.84,
+          0.35,
+          1.05,
+          0.63,
+          0.77,
+          0.42,
+          0.98,
+          0.56,
+          0.84,
+          0.35,
+          1.05,
+          0.63,
+          0.77,
+          0.42,
+          0.98,
+          0.56,
+          0.84,
+          0.35,
+          1.05,
+          0.63,
+          0.77
+        ],
+        "threshold": 0.85,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify_queue:null]"
+    },
+    {
+      "id": "certify_attribution",
+      "capability_id": "certify_attribution",
+      "mode_id": "certify_attribution",
+      "variant": null,
+      "title": "certify_attribution",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_attribution' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "cooperative games: Shapley, interventional vs conditional",
+      "channel_switch_route": "—",
+      "required_params": [
+        "beta",
+        "R"
+      ],
+      "optional_params": [
+        "names",
+        "K",
+        "adverse_quantile",
+        "n_syn",
+        "w",
+        "threshold",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: R = I must read flip rate 0",
+        "verdicts: RESOLVED, CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_attribution:null]"
+    },
+    {
+      "id": "certify_fairness",
+      "capability_id": "certify_fairness",
+      "mode_id": "certify_fairness",
+      "variant": null,
+      "title": "certify_fairness",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_fairness' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "fairness impossibility (calibration vs equal error rates)",
+      "channel_switch_route": "— (the group is a stratifier only)",
+      "required_params": [
+        "score",
+        "y",
+        "group"
+      ],
+      "optional_params": [
+        "thresholds",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: random group relabel must send G to about 0",
+        "verdicts: RESOLVED, CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_fairness:null]"
+    },
+    {
+      "id": "certify_privacy",
+      "capability_id": "certify_privacy",
+      "mode_id": "certify_privacy",
+      "variant": null,
+      "title": "certify_privacy",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_privacy' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "auditing machine unlearning",
+      "channel_switch_route": "a white-box process channel",
+      "required_params": [
+        "tau"
+      ],
+      "optional_params": [
+        "T_hat",
+        "var_by_w",
+        "A",
+        "B",
+        "z",
+        "process_sigma",
+        "threshold",
+        "estimand",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: an honest small-B regime must be crossable",
+        "verdicts: RESOLVED, SPEND, CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_privacy:null]"
+    },
+    {
+      "id": "certify_epi",
+      "capability_id": "certify_epi",
+      "mode_id": "certify_epi",
+      "variant": null,
+      "title": "certify_epi",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_epi' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "epidemic growth and SIR identifiability",
+      "channel_switch_route": "a serology survey pins p; contact tracing gives Tg",
+      "required_params": [
+        "incidence"
+      ],
+      "optional_params": [
+        "Tg",
+        "Tg_range",
+        "serology_attack_rate",
+        "population",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: time shuffle on r; a flat series is INDETERMINATE",
+        "verdicts: r RESOLVED, p CERTIFIED-NO, R0 RESOLVED / CALIBRATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModesB"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_epi:null]"
+    },
+    {
+      "id": "certify_portfolio",
+      "capability_id": "certify_portfolio",
+      "mode_id": "certify_portfolio",
+      "variant": null,
+      "title": "certify_portfolio",
+      "family": "grounded",
+      "category": "tail-risk",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid tail risk mode 'certify_portfolio' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "Markowitz / Kelly; optimizer's curse (Kan–Zhou)",
+      "channel_switch_route": "a regime covariate, a different signal, a shorter-memory model, not more history",
+      "required_params": [
+        "R"
+      ],
+      "optional_params": [
+        "threshold",
+        "oos_frac",
+        "T_ladder",
+        "ridge",
+        "n_null",
+        "n_block",
+        "block",
+        "estimand",
+        "seed",
+        "engine_version",
+        "ladder_ends",
+        "T_oos"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: joint time permutation (stationarity null)",
+        "verdicts: RESOLVED, SPEND (T*), CERTIFIED-NO, THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Portfolio"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_portfolio:null]"
+    },
+    {
+      "id": "certify_portfolio_ensemble",
+      "capability_id": "certify_portfolio_ensemble",
+      "mode_id": "certify_portfolio_ensemble",
+      "variant": null,
+      "title": "certify_portfolio_ensemble",
+      "family": "grounded",
+      "category": "tail-risk",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid tail risk mode 'certify_portfolio_ensemble' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the same, power face",
+      "channel_switch_route": "as above",
+      "required_params": [
+        "R"
+      ],
+      "optional_params": [
+        "threshold",
+        "subset_p",
+        "n_portfolios",
+        "oos_frac",
+        "T_ladder",
+        "ridge",
+        "n_null",
+        "n_block",
+        "block",
+        "estimand",
+        "seed",
+        "engine_version",
+        "ladder_ends",
+        "T_oos"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: the same subsets under one joint time permutation",
+        "verdicts: (see card)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Portfolio"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_portfolio_ensemble:null]"
+    },
+    {
+      "id": "certify_portfolio_rolling",
+      "capability_id": "certify_portfolio_rolling",
+      "mode_id": "certify_portfolio_rolling",
+      "variant": null,
+      "title": "certify_portfolio_rolling",
+      "family": "grounded",
+      "category": "tail-risk",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid tail risk mode 'certify_portfolio_rolling' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the same, timescale-relative",
+      "channel_switch_route": "as above",
+      "required_params": [
+        "R"
+      ],
+      "optional_params": [
+        "T_is",
+        "T_oos",
+        "step",
+        "subset_p",
+        "n_portfolios",
+        "n_null",
+        "mean_block",
+        "ridge",
+        "n_iid_diag",
+        "n_boot",
+        "threshold",
+        "century_B",
+        "century_p",
+        "record_start",
+        "prereg_sha256",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: stationary circular bootstrap; a stationary panel must not fire",
+        "verdicts: fires / does not fire (receipt against Kan–Zhou B = 0)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Portfolio"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_portfolio_rolling:null]"
+    },
+    {
+      "id": "certify_spatial",
+      "capability_id": "certify_spatial",
+      "mode_id": "certify_spatial",
+      "variant": null,
+      "title": "certify_spatial",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_spatial' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "geostatistics: variogram, kriging, Zhang infill",
+      "channel_switch_route": "a co-kriging covariate, a second modality or a wider extent, not more infill",
+      "required_params": [
+        "coords",
+        "Z"
+      ],
+      "optional_params": [
+        "threshold",
+        "latlon",
+        "standardize",
+        "n_bins",
+        "n_shuffle",
+        "w_ladder",
+        "n_boot",
+        "tblock",
+        "zhang_tol",
+        "zhang_ratio",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: coordinate shuffle must collapse the structured fraction",
+        "verdicts: RESOLVED, SPEND (w* stations), CERTIFIED-NO, CALIBRATE, THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Spatial"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_spatial:null]"
+    },
+    {
+      "id": "certify_impliedvol",
+      "capability_id": "certify_impliedvol",
+      "mode_id": "certify_impliedvol",
+      "variant": null,
+      "title": "certify_impliedvol",
+      "family": "grounded",
+      "category": "implied-volatility",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid implied volatility mode 'certify_impliedvol' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "option-implied density (Breeden–Litzenberger)",
+      "channel_switch_route": "wider strikes, a declared wing model or a second venue",
+      "required_params": [
+        "strikes",
+        "iv",
+        "forward",
+        "t_years"
+      ],
+      "optional_params": [
+        "q_tail",
+        "rel_width_threshold",
+        "threshold",
+        "n_grid",
+        "w_ladder",
+        "n_rep",
+        "n_shuffle",
+        "neg_mass_tol",
+        "caveats",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: strike ↔ IV shuffle must fail the validity gate",
+        "verdicts: per quantile RESOLVED / CERTIFIED-NO; THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "ImpliedVol"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_impliedvol:null]"
+    },
+    {
+      "id": "certify_selection",
+      "capability_id": "certify_selection",
+      "mode_id": "certify_selection",
+      "variant": null,
+      "title": "certify_selection",
+      "family": "grounded",
+      "category": "tail-risk",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid tail risk mode 'certify_selection' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "best-of-M selection (optimizer's curse across candidates)",
+      "channel_switch_route": "a longer out-of-sample record",
+      "required_params": [
+        "R"
+      ],
+      "optional_params": [
+        "oos_frac",
+        "n_null",
+        "block",
+        "threshold",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: a pure-noise panel must read CERTIFIED-NO; a planted edge must clear",
+        "verdicts: RESOLVED, SPEND (T_oos*), CERTIFIED-NO, CERTIFIED-NO (did not transfer)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Selection"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_selection:null]"
+    },
+    {
+      "id": "certify_interval",
+      "capability_id": "certify_interval",
+      "mode_id": "certify_interval",
+      "variant": null,
+      "title": "certify_interval",
+      "family": "grounded",
+      "category": "core-baseline",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline core baseline capability 'certify_interval'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "conformal prediction",
+      "channel_switch_route": "a better model or features",
+      "required_params": [
+        "X",
+        "y"
+      ],
+      "optional_params": [
+        "alpha",
+        "w_grid",
+        "n_splits",
+        "threshold",
+        "noise_sigma_declared",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: pair shuffle on the calibration axis",
+        "verdicts: RESOLVED, SPEND (w* = A/(τ − B)), CERTIFIED-NO, THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {
+        "y": [
+          0.15,
+          0.635682,
+          -0.017,
+          -0.396208,
+          0.260657,
+          0.357905,
+          -0.44062,
+          -0.436822,
+          0.282047,
+          0.051025,
+          -0.607914,
+          -0.164366,
+          0.459541,
+          -0.0397,
+          -0.418286,
+          0.290986,
+          0.579852,
+          -0.142822,
+          -0.224704,
+          0.496742,
+          0.330323,
+          -0.442251,
+          -0.189656,
+          0.401305,
+          -0.10794,
+          -0.645758,
+          -0.039157,
+          0.343544,
+          -0.318209,
+          -0.450531,
+          0.35075,
+          0.393331,
+          -0.306675,
+          -0.076307,
+          0.624688,
+          0.233654,
+          -0.389687,
+          0.098909,
+          0.501858,
+          -0.203691,
+          -0.541267,
+          0.147271,
+          0.229931,
+          -0.520393,
+          -0.407708,
+          0.357785,
+          0.128275,
+          -0.4723,
+          0.028772,
+          0.612244,
+          0.052891,
+          -0.326774,
+          0.3496,
+          0.531078,
+          -0.255798,
+          -0.329462,
+          0.363075,
+          0.141929,
+          -0.597253,
+          -0.262515,
+          0.350673,
+          -0.139283,
+          -0.581271,
+          0.103593,
+          0.475215,
+          -0.188555,
+          -0.277348,
+          0.50088,
+          0.448112,
+          -0.298121,
+          -0.07773,
+          0.547305,
+          0.070429,
+          -0.545241,
+          -0.02597,
+          0.352632,
+          -0.340483,
+          -0.579461,
+          0.178827,
+          0.268083,
+          -0.431619,
+          -0.234118,
+          0.531598,
+          0.248322,
+          -0.353319,
+          0.143282,
+          0.634563,
+          -0.014088,
+          -0.403289,
+          0.249774,
+          0.356974,
+          -0.439871,
+          -0.444611,
+          0.277779,
+          0.058137,
+          -0.603266,
+          -0.166773,
+          0.464308,
+          -0.028026,
+          -0.415285,
+          0.288137,
+          0.584706,
+          -0.137544,
+          -0.231177,
+          0.488969,
+          0.331296,
+          -0.444556,
+          -0.200857,
+          0.396144,
+          -0.10389,
+          -0.647103,
+          -0.044564,
+          0.348568,
+          -0.308131,
+          -0.449314,
+          0.350873,
+          0.402849,
+          -0.299687,
+          -0.080562,
+          0.622407,
+          0.238164,
+          -0.392799,
+          0.087645,
+          0.498014,
+          -0.202263,
+          -0.54812,
+          0.139174,
+          0.233472,
+          -0.51484,
+          -0.410323,
+          0.358932,
+          0.139474,
+          -0.465802,
+          0.026656,
+          0.615819,
+          0.061094,
+          -0.328922,
+          0.341544,
+          0.531004,
+          -0.255332,
+          -0.339397,
+          0.354337,
+          0.143809,
+          -0.597388,
+          -0.269694,
+          0.3511,
+          -0.129785,
+          -0.578058,
+          0.102189,
+          0.482912,
+          -0.178387,
+          -0.278174,
+          0.497877,
+          0.453182,
+          -0.296904,
+          -0.08748,
+          0.54094,
+          0.0719,
+          -0.550089,
+          -0.036475,
+          0.351847,
+          -0.335045,
+          -0.581562,
+          0.176432,
+          0.27695,
+          -0.422544,
+          -0.234757,
+          0.533426,
+          0.257946,
+          -0.350731,
+          0.136391,
+          0.633197,
+          -0.011279,
+          -0.410361,
+          0.238838,
+          0.356025,
+          -0.438951,
+          -0.452193,
+          0.273609,
+          0.065382,
+          -0.598389,
+          -0.169066,
+          0.469027,
+          -0.016367,
+          -0.412281,
+          0.285124,
+          0.589317,
+          -0.132388,
+          -0.237744,
+          0.481005,
+          0.332151,
+          -0.446791,
+          -0.211977,
+          0.391008,
+          -0.099693,
+          -0.648188,
+          -0.04982,
+          0.353652,
+          -0.297916,
+          -0.447985
+        ],
+        "coverage": 0.9,
+        "threshold": 1.2,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify_interval:null]"
+    },
+    {
+      "id": "certify_ceiling",
+      "capability_id": "certify_ceiling",
+      "mode_id": "certify_ceiling",
+      "variant": null,
+      "title": "certify_ceiling",
+      "family": "grounded",
+      "category": "single-axis-floor",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline single axis floor capability 'certify_ceiling'. Executes deterministic local math with zero API key and zero network calls; returns an uncertified local estimate (never a signed receipt).",
+      "theory_anchor": "Bayes error (Cover–Hart 1-NN bracket)",
+      "channel_switch_route": "a new feature modality",
+      "required_params": [
+        "X",
+        "y"
+      ],
+      "optional_params": [
+        "ws",
+        "reps",
+        "threshold",
+        "analytic_bayes_declared",
+        "max_n_nn",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: label shuffle must send it to chance; a probe beating b_low is INDETERMINATE",
+        "verdicts: SPEND, CALIBRATE (model-limited), CERTIFIED-NO (data ceiling), INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModes"
+      ],
+      "default_inputs": {
+        "X": [
+          [
+            0.0,
+            0.2
+          ],
+          [
+            0.1683,
+            0.1081
+          ],
+          [
+            0.1819,
+            -0.0832
+          ],
+          [
+            0.0282,
+            -0.198
+          ],
+          [
+            -0.1514,
+            -0.1307
+          ],
+          [
+            -0.1918,
+            0.0567
+          ],
+          [
+            -0.0559,
+            0.192
+          ],
+          [
+            0.1314,
+            0.1508
+          ],
+          [
+            0.1979,
+            -0.0291
+          ],
+          [
+            0.0824,
+            -0.1822
+          ],
+          [
+            -0.1088,
+            -0.1678
+          ],
+          [
+            1.2,
+            1.1
+          ],
+          [
+            3.0,
+            3.2
+          ],
+          [
+            3.1683,
+            3.1081
+          ],
+          [
+            3.1819,
+            2.9168
+          ],
+          [
+            3.0282,
+            2.802
+          ],
+          [
+            2.8486,
+            2.8693
+          ],
+          [
+            2.8082,
+            3.0567
+          ],
+          [
+            2.9441,
+            3.192
+          ],
+          [
+            3.1314,
+            3.1508
+          ],
+          [
+            3.1979,
+            2.9709
+          ],
+          [
+            3.0824,
+            2.8178
+          ],
+          [
+            2.8912,
+            2.8322
+          ],
+          [
+            1.9,
+            1.8
+          ]
+        ],
+        "y": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "threshold": 0.35,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:modes[certify_ceiling:null]"
+    },
+    {
+      "id": "certify_match",
+      "capability_id": "certify_match",
+      "mode_id": "certify_match",
+      "variant": null,
+      "title": "certify_match",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_match' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "matched-pair prediction: four floors (candidate, context, completion, interaction)",
+      "channel_switch_route": "measure the candidate, densify the pairs, or a trial in context",
+      "required_params": [
+        "M"
+      ],
+      "optional_params": [
+        "mask",
+        "cand_reps",
+        "cell",
+        "rank",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: within-row shuffle must collapse B_int",
+        "verdicts: RESOLVED, SPEND (candidate), SPEND (densify), CERTIFIED-NO (off-manifold)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModesB"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_match:null]"
+    },
+    {
+      "id": "certify_match_disparity",
+      "capability_id": "certify_match_disparity",
+      "mode_id": "certify_match_disparity",
+      "variant": null,
+      "title": "certify_match_disparity",
+      "family": "grounded",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_match_disparity' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the fairness composition of `certify_match`",
+      "channel_switch_route": "—",
+      "required_params": [
+        "M",
+        "groups"
+      ],
+      "optional_params": [
+        "mask",
+        "rank",
+        "threshold",
+        "estimand",
+        "seed",
+        "n_shuffle",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: group-label shuffle",
+        "verdicts: RESOLVED, SPEND, CERTIFIED-NO, THRESHOLD-REQUIRED"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModesC"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_match_disparity:null]"
+    },
+    {
+      "id": "certify_legitimacy",
+      "capability_id": "certify_legitimacy",
+      "mode_id": "certify_legitimacy",
+      "variant": null,
+      "title": "certify_legitimacy",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_legitimacy' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "held-out validity of a common factor",
+      "channel_switch_route": "measure y in the residual, or a source aligned with the target",
+      "required_params": [
+        "M",
+        "y"
+      ],
+      "optional_params": [
+        "confound",
+        "w_grid",
+        "n_folds",
+        "test_frac",
+        "min_effect",
+        "gate_sd",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: target shuffle",
+        "verdicts: GREEN-LIGHT, RESOLVED, SPEND, CALIBRATE, CERTIFIED-NO (SPURIOUS / SPURIOUS-CONFOUND)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "GroundedModesC"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_legitimacy:null]"
+    },
+    {
+      "id": "certify_divergence_exponent",
+      "capability_id": "certify_divergence_exponent",
+      "mode_id": "certify_divergence_exponent",
+      "variant": null,
+      "title": "certify_divergence_exponent",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_divergence_exponent' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "risk-limiting audits: polling (p = 2) vs comparison (p = 1)",
+      "channel_switch_route": "a lower-exponent channel",
+      "required_params": [],
+      "optional_params": [
+        "margins",
+        "w_star",
+        "channel",
+        "alt_channel",
+        "operating_margin",
+        "N",
+        "grid",
+        "alpha",
+        "gamma",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: pairing shuffle must collapse the slope; a flat series is INDETERMINATE",
+        "verdicts: RESOLVED (finite w*), CERTIFIED-NO, THRESHOLD-REQUIRED, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_divergence_exponent:null]"
+    },
+    {
+      "id": "certify_role_taxonomy",
+      "capability_id": "certify_role_taxonomy",
+      "mode_id": "certify_role_taxonomy",
+      "variant": null,
+      "title": "certify_role_taxonomy",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_role_taxonomy' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the role of a protected attribute in a Boolean rule",
+      "channel_switch_route": "the pivotal set + direct/total enumeration",
+      "required_params": [
+        "f",
+        "feats"
+      ],
+      "optional_params": [
+        "protected",
+        "proxy",
+        "rates",
+        "tie_proxy",
+        "necessary_frac",
+        "proxy_share_tol",
+        "struct_tol",
+        "max_enum",
+        "threshold",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": false,
+      "stop_rules": [
+        "anti-TBC: remove P's total channel: the role must collapse to IRRELEVANT",
+        "verdicts: RESOLVED, CERTIFIED-NO, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_role_taxonomy:null]"
+    },
+    {
+      "id": "certify_conjugacy",
+      "capability_id": "certify_conjugacy",
+      "mode_id": "certify_conjugacy",
+      "variant": null,
+      "title": "certify_conjugacy",
+      "family": "modes",
+      "category": "conjugacy",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid conjugacy mode 'certify_conjugacy' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "sampler dynamics ↔ static error (A = 2τ_int·σ0²)",
+      "channel_switch_route": "a window ≫ τ_int, or the symmetric estimand",
+      "required_params": [
+        "chains"
+      ],
+      "optional_params": [
+        "mults",
+        "tol",
+        "threshold",
+        "estimand",
+        "n_boot",
+        "seed",
+        "engine_version",
+        "_seal_name"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: in regime must RESOLVE; out of regime must not",
+        "verdicts: RESOLVED, CALIBRATE, CERTIFIED-NO"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "InverseLaw",
+        "EngineRules",
+        "FloorValidity"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_conjugacy:null]"
+    },
+    {
+      "id": "certify_eval_binding_floor",
+      "capability_id": "certify_eval_binding_floor",
+      "mode_id": "certify_eval_binding_floor",
+      "variant": null,
+      "title": "certify_eval_binding_floor",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_eval_binding_floor' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "benchmark comparison: item, numerical, construct floors",
+      "channel_switch_route": "per-task benchmark, one harness, or w* × items",
+      "required_params": [
+        "a",
+        "b",
+        "item_counts"
+      ],
+      "optional_params": [
+        "b_num",
+        "bench_names",
+        "threshold",
+        "estimand",
+        "n_null",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: a self-pair true tie must not manufacture a winner",
+        "verdicts: RESOLVED, SPEND (ITEM-BOUND), CERTIFIED-NO (CONSTRUCT / NUMERICAL)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EvalBindingFloor"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_eval_binding_floor:null]"
+    },
+    {
+      "id": "certify_fast_forward",
+      "capability_id": "certify_fast_forward",
+      "mode_id": "certify_fast_forward",
+      "variant": null,
+      "title": "certify_fast_forward",
+      "family": "modes",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_fast_forward' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "algebraic fast-forward of an iterated map (the residue instrument)",
+      "channel_switch_route": "—",
+      "required_params": [
+        "iterates"
+      ],
+      "optional_params": [
+        "modulus",
+        "word_bits",
+        "classes",
+        "max_order",
+        "max_order_gf2",
+        "fit_fraction",
+        "n_jumps",
+        "checkpoints",
+        "min_evidence_bits",
+        "threshold",
+        "estimand",
+        "n_shuffle",
+        "seed",
+        "engine_version",
+        "wall"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: order-permuted copies of the sequence",
+        "verdicts: RESOLVED, CERTIFIED-NO (read against the declared `wall`)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "FastForward"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_fast_forward:null]"
+    },
+    {
+      "id": "certify_between_footing",
+      "capability_id": "certify_between_footing",
+      "mode_id": "certify_between_footing",
+      "variant": null,
+      "title": "certify_between_footing",
+      "family": "core",
+      "category": "cross-family-e233",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid cross family e233 mode 'certify_between_footing' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "one estimand on two footings (registry 493)",
+      "channel_switch_route": "the footing convention, not more data",
+      "required_params": [
+        "keys_a",
+        "y_a",
+        "keys_b",
+        "y_b"
+      ],
+      "optional_params": [
+        "threshold",
+        "footing_names",
+        "replicates_a",
+        "replicates_b",
+        "keys_c",
+        "y_c",
+        "footing_name_c",
+        "min_pairs",
+        "n_boot",
+        "n_perm",
+        "estimand",
+        "seed",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: key permutation of footing b must raise the floor",
+        "verdicts: RESOLVED, CERTIFIED-NO, CRITICAL-POINT, THRESHOLD-REQUIRED, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "BetweenFooting"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_between_footing:null]"
+    },
+    {
+      "id": "certify_two_resource",
+      "capability_id": "certify_two_resource",
+      "mode_id": "certify_two_resource",
+      "variant": null,
+      "title": "certify_two_resource",
+      "family": "core",
+      "category": "multi-channel-coupling",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid multi channel coupling mode 'certify_two_resource' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the Floor Law on two resources: x = B + A1/w1 + A2/w2",
+      "channel_switch_route": "—",
+      "required_params": [
+        "value",
+        "err",
+        "w1",
+        "w2"
+      ],
+      "optional_params": [
+        "threshold",
+        "names",
+        "n_boot",
+        "n_shuffle",
+        "seed",
+        "estimand",
+        "engine_version"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: each resource permuted across cells",
+        "verdicts: RESOLVED, CERTIFIED-NO, CRITICAL-POINT, THRESHOLD-REQUIRED, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_two_resource:null]"
+    },
+    {
+      "id": "certify_currency_compare",
+      "capability_id": "certify_currency_compare",
+      "mode_id": "certify_currency_compare",
+      "variant": null,
+      "title": "certify_currency_compare",
+      "family": "core",
+      "category": "multi-channel-coupling",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid multi channel coupling mode 'certify_currency_compare' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "which currency (resource definition) fits",
+      "channel_switch_route": "—",
+      "required_params": [
+        "quantities",
+        "w1a",
+        "w1b",
+        "w2"
+      ],
+      "optional_params": [
+        "labels",
+        "n_boot",
+        "seed",
+        "estimand",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: CI over cells",
+        "verdicts: RESOLVED (PREFERS-a or b), CRITICAL-POINT, INDETERMINATE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_currency_compare:null]"
+    },
+    {
+      "id": "certify_extrapolation",
+      "capability_id": "certify_extrapolation",
+      "mode_id": "certify_extrapolation",
+      "variant": null,
+      "title": "certify_extrapolation",
+      "family": "core",
+      "category": "cross-family-e233",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid cross family e233 mode 'certify_extrapolation' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the continuum limit of a refinement study: y(a) = B + A·a^α over declared exponents α (added 2026-12-05, release 0.1.3-7f495cba)",
+      "channel_switch_route": "a finer spacing: the refinement budget a_b = ((τ² − B)/A)^(1/α) when a form routes SPEND",
+      "required_params": [
+        "a",
+        "y",
+        "alphas"
+      ],
+      "optional_params": [
+        "threshold",
+        "group",
+        "estimand",
+        "seed",
+        "n_shuffle"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: the floor mode's pair shuffle, per form",
+        "verdicts: NOT-TESTABLE, FORM-SPLIT, PER-FORM (per-form verdicts passed unchanged), EDGE"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Extrapolation",
+        "FitEdge",
+        "EngineRules"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_extrapolation:null]"
+    },
+    {
+      "id": "certify_two_window",
+      "capability_id": "certify_two_window",
+      "mode_id": "certify_two_window",
+      "variant": null,
+      "title": "certify_two_window",
+      "family": "materials",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_two_window' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "learning theory: the registry 506 decision route",
+      "channel_switch_route": "the step rule decides a channel (§1A.7)",
+      "required_params": [
+        "X",
+        "y"
+      ],
+      "optional_params": [
+        "threshold",
+        "low_grid",
+        "high_grid",
+        "reps",
+        "alpha",
+        "predictor",
+        "X_knn",
+        "estimand",
+        "n_shuffle",
+        "n_perm_y",
+        "draws",
+        "seed",
+        "loo",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: target permutation must raise the high-window floor",
+        "verdicts: RESOLVED, CERTIFIED-NO, CRITICAL-POINT, THRESHOLD-REQUIRED (+ `reads.verdict_low`)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Currency",
+        "EngineRules"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_two_window:null]"
+    },
+    {
+      "id": "certify_manifold_floor",
+      "capability_id": "certify_manifold_floor",
+      "mode_id": "certify_manifold_floor",
+      "variant": null,
+      "title": "certify_manifold_floor",
+      "family": "materials",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_manifold_floor' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "composition-only floor B = E Var(y | composition)",
+      "channel_switch_route": "richer than composition (structure, a rung)",
+      "required_params": [
+        "keys",
+        "y"
+      ],
+      "optional_params": [
+        "threshold",
+        "family",
+        "pool",
+        "control",
+        "reservoir",
+        "predictor",
+        "ground_state",
+        "composition_of",
+        "families",
+        "estimand",
+        "seed",
+        "core_seed",
+        "n_shuffle",
+        "r_rep",
+        "alpha",
+        "knn_k",
+        "min_pairs",
+        "draws",
+        "return_curves",
+        "rng",
+        "rng_reservoir",
+        "rng_matched",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: the core's pair shuffle + external anti-TBC; matched polymorph control",
+        "verdicts: (see card)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_manifold_floor:null]"
+    },
+    {
+      "id": "certify_moment_floor",
+      "capability_id": "certify_moment_floor",
+      "mode_id": "certify_moment_floor",
+      "variant": null,
+      "title": "certify_moment_floor",
+      "family": "materials",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_moment_floor' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "the same for magnetism, total vs local moment",
+      "channel_switch_route": "the local moment sees what the total cancels",
+      "required_params": [
+        "keys"
+      ],
+      "optional_params": [
+        "total_moment",
+        "site_moments",
+        "threshold",
+        "pools",
+        "family",
+        "local_moment",
+        "net_moment",
+        "ground_state",
+        "composition_of",
+        "families",
+        "matched_family",
+        "reservoir",
+        "predictor",
+        "estimand",
+        "seed",
+        "core_seed",
+        "n_shuffle",
+        "r_rep",
+        "min_pairs",
+        "return_curves",
+        "streams",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: as N1",
+        "verdicts: as N1"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_moment_floor:null]"
+    },
+    {
+      "id": "certify_body_order_ladder",
+      "capability_id": "certify_body_order_ladder",
+      "mode_id": "certify_body_order_ladder",
+      "variant": null,
+      "title": "certify_body_order_ladder",
+      "family": "materials",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_body_order_ladder' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "Theorem 3: a rung converts iff it carries new information",
+      "channel_switch_route": "the next new rung",
+      "required_params": [
+        "rungs"
+      ],
+      "optional_params": [
+        "taus",
+        "duplicates",
+        "shuffles",
+        "r2",
+        "rung_names",
+        "step_names",
+        "shuffle_names",
+        "duplicate_names",
+        "ladder",
+        "first_order",
+        "duplicate_band",
+        "r2_dup",
+        "margin",
+        "unit",
+        "order_word",
+        "channel_switch",
+        "resources",
+        "intervals",
+        "verify_leaves",
+        "calc",
+        "seed",
+        "max_fit",
+        "r_rep",
+        "n_shuffle",
+        "knn_k",
+        "alpha",
+        "folds",
+        "shuffle_seeds",
+        "rng",
+        "rng_dup",
+        "min_rows",
+        "interval_alpha",
+        "n_interval",
+        "return_curves",
+        "verify_band",
+        "estimand",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: the duplicate control (Corollary 3.1) and a shuffled null",
+        "verdicts: (see card)"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Currency",
+        "OrderReach"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_body_order_ladder:null]"
+    },
+    {
+      "id": "certify_pin_coordinate",
+      "capability_id": "certify_pin_coordinate",
+      "mode_id": "certify_pin_coordinate",
+      "variant": null,
+      "title": "certify_pin_coordinate",
+      "family": "materials",
+      "category": "kernel-certified",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid kernel certified mode 'certify_pin_coordinate' requiring live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset or empty.",
+      "theory_anchor": "B = E Var(y | x, composition): known parameters as arms",
+      "channel_switch_route": "—",
+      "required_params": [
+        "keys",
+        "x"
+      ],
+      "optional_params": [
+        "y",
+        "threshold",
+        "plan",
+        "family",
+        "families",
+        "license",
+        "project",
+        "return_coordinates",
+        "calibrate",
+        "ladder",
+        "estimand",
+        "seed",
+        "core_seed",
+        "rng",
+        "predictor",
+        "n_shuffle",
+        "r_rep",
+        "alpha",
+        "knn_k",
+        "min_pairs",
+        "range_gate",
+        "ood_percentile",
+        "return_curves",
+        "engine_version"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti-TBC: arm and target controls",
+        "verdicts: the core ladder; the license by receipt or anchor"
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:modes[certify_pin_coordinate:null]"
+    },
+    {
+      "id": "pre_run_seal",
+      "capability_id": "pre_run_seal",
+      "mode_id": "pre_run_seal",
+      "variant": null,
+      "title": "Pre-run commitment seal",
+      "family": "catalog-tool",
+      "category": "pre-run-seal",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Create a deterministic pre-run SHA-256 seal in memory. Zero API key, zero disk writes, zero network calls.",
+      "theory_anchor": "Pre-run SHA-256 commitment over canonical JSON body (seal before execution).",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "name",
+        "data",
+        "hypothesis",
+        "sealed_at"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "Seal is additive in memory only; never overwrites and never writes to disk in this tool."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Receipt",
+        "EngineRules"
+      ],
+      "default_inputs": {
+        "name": "ledgerwell-baseline-floor",
+        "data": {
+          "axis": "general-floor",
+          "law": "A/w + B",
+          "lean_version": "4.36"
+        },
+        "hypothesis": "irreducible floor B remains below threshold under declared exposure budget"
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_create_seal]"
+    },
+    {
+      "id": "preflight_gate",
+      "capability_id": "preflight_gate",
+      "mode_id": "preflight_gate",
+      "variant": null,
+      "title": "Local preflight spend gate",
+      "family": "catalog-tool",
+      "category": "preflight-gate",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Evaluate local preflight checks for any catalog capability without spending index budget or calling any network.",
+      "theory_anchor": "Preflight before spend: threshold gate, tier gate, and index budget gate evaluated offline.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "target_capability_id",
+        "threshold",
+        "max_index_spend"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "Never mint tokens or call a live endpoint during preflight.",
+        "Paid target without API key is NO-GO fail-closed."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity"
+      ],
+      "default_inputs": {
+        "target_capability_id": "certify_floor",
+        "threshold": 0.8,
+        "max_index_spend": 1
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_preflight_gate]"
+    },
+    {
+      "id": "mode_lookup",
+      "capability_id": "mode_lookup",
+      "mode_id": "mode_lookup",
+      "variant": null,
+      "title": "Mode and capability lookup",
+      "family": "catalog-tool",
+      "category": "mode-lookup",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Look up formalized capabilities by ID, family, tier, category, or keyword over the 52-capability public catalog.",
+      "theory_anchor": "Read-only catalog lookup over formalized capability cards and Lean 4.36 module references.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "capability_id",
+        "mode_id",
+        "family",
+        "tier",
+        "query"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "Return only public metadata; never expose private parameters."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules"
+      ],
+      "default_inputs": {
+        "family": "all",
+        "tier": "all"
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_mode_card]"
+    },
+    {
+      "id": "batch_mvi_planner",
+      "capability_id": "batch_mvi_planner",
+      "mode_id": "batch_mvi_planner",
+      "variant": null,
+      "title": "Batch MVI planner",
+      "family": "catalog-tool",
+      "category": "batch-mvi-planner",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Rank and cap a batch of candidate measurements by deterministic MVI score A/(w^2*cost) locally and offline.",
+      "theory_anchor": "Minimum viable information ranking: MVI = A / (w^2 * cost) under an index spend cap.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "candidates",
+        "max_index_spend"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "Defer candidates exceeding max_index_spend.",
+        "Defer candidates missing valid MVI parameters."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Modes"
+      ],
+      "default_inputs": {
+        "candidates": [
+          {
+            "name": "axis-floor-a",
+            "capability_id": "certify_floor",
+            "A": 2.0,
+            "w": 10.0,
+            "cost": 1.0
+          },
+          {
+            "name": "axis-floor-b",
+            "capability_id": "certify_interval",
+            "A": 4.0,
+            "w": 8.0,
+            "cost": 1.0
+          },
+          {
+            "name": "axis-queue",
+            "capability_id": "certify_queue",
+            "A": 1.5,
+            "w": 5.0,
+            "cost": 2.0
+          },
+          {
+            "name": "axis-obs",
+            "capability_id": "certify_observability",
+            "A": 3.0,
+            "w": 12.0,
+            "cost": 1.0
+          }
+        ],
+        "max_index_spend": 2
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_batch_planner]"
+    },
+    {
+      "id": "receipt_inspect",
+      "capability_id": "receipt_inspect",
+      "mode_id": "receipt_inspect",
+      "variant": null,
+      "title": "Receipt read-order inspection",
+      "family": "catalog-tool",
+      "category": "receipt-inspection",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Inspect a receipt's verdicts in strict read order and return routes and next actions without network or API key.",
+      "theory_anchor": "Read order: anti-TBC/separation -> P4/validity -> B_ci vs threshold -> verdict -> E233/convert_by_channel -> evidence tier.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "receipt"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "Terminal non-retry verdicts are never retried.",
+        "Inspection is structural only; verify signatures with predict_verify_receipt."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "Receipt",
+        "FloorValidity"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_receipt_inspect]"
+    },
+    {
+      "id": "floor_general",
+      "capability_id": "floor_general",
+      "mode_id": "floor_general",
+      "variant": null,
+      "title": "General offline boundary floor",
+      "family": "catalog-tool",
+      "category": "offline-boundary-floor",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline single-axis floor estimator for general-floor: computes w*, floor breach, and budget headroom locally.",
+      "theory_anchor": "Single-axis floor law A/w + B with admissible budget w* = A/(threshold^2 - B) and anti-TBC gate.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "A",
+        "B",
+        "B_ci_upper",
+        "threshold",
+        "w_current",
+        "anti_tbc_separates"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti_tbc_separates=false returns CERTIFIED-NO (axis does not convert).",
+        "B_ci_upper > threshold or B > threshold returns CERTIFIED-NO (irreducible floor breach).",
+        "threshold^2 <= B returns THRESHOLD-REQUIRED (no admissible budget)."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "FloorValidity",
+        "EngineRules",
+        "CriticalPoint"
+      ],
+      "default_inputs": {
+        "domain": "general-floor",
+        "A": 0.4,
+        "B": 0.05,
+        "B_ci_upper": 0.08,
+        "threshold": 0.5,
+        "w_current": 2.5,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_zirconolite_floor]#general-floor"
+    },
+    {
+      "id": "floor_zirconolite_durability",
+      "capability_id": "floor_zirconolite_durability",
+      "mode_id": "floor_zirconolite_durability",
+      "variant": null,
+      "title": "Zirconolite durability floor estimator",
+      "family": "catalog-tool",
+      "category": "single-axis-floor",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline single-axis floor estimator for zirconolite-durability: computes w*, floor breach, and budget headroom locally.",
+      "theory_anchor": "Single-axis floor law A/w + B with admissible budget w* = A/(threshold^2 - B) and anti-TBC gate.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "A",
+        "B",
+        "B_ci_upper",
+        "threshold",
+        "w_current",
+        "anti_tbc_separates"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti_tbc_separates=false returns CERTIFIED-NO (axis does not convert).",
+        "B_ci_upper > threshold or B > threshold returns CERTIFIED-NO (irreducible floor breach).",
+        "threshold^2 <= B returns THRESHOLD-REQUIRED (no admissible budget)."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "FloorValidity",
+        "EngineRules",
+        "CriticalPoint"
+      ],
+      "default_inputs": {
+        "domain": "zirconolite-durability",
+        "A": 0.4,
+        "B": 0.05,
+        "B_ci_upper": 0.08,
+        "threshold": 0.5,
+        "w_current": 2.5,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_zirconolite_floor]#zirconolite-durability"
+    },
+    {
+      "id": "floor_certificate_longevity",
+      "capability_id": "floor_certificate_longevity",
+      "mode_id": "floor_certificate_longevity",
+      "variant": null,
+      "title": "Certificate longevity floor estimator",
+      "family": "catalog-tool",
+      "category": "single-axis-floor",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline single-axis floor estimator for certificate-longevity: computes w*, floor breach, and budget headroom locally.",
+      "theory_anchor": "Single-axis floor law A/w + B with admissible budget w* = A/(threshold^2 - B) and anti-TBC gate.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "A",
+        "B",
+        "B_ci_upper",
+        "threshold",
+        "w_current",
+        "anti_tbc_separates"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti_tbc_separates=false returns CERTIFIED-NO (axis does not convert).",
+        "B_ci_upper > threshold or B > threshold returns CERTIFIED-NO (irreducible floor breach).",
+        "threshold^2 <= B returns THRESHOLD-REQUIRED (no admissible budget)."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "FloorValidity",
+        "EngineRules",
+        "Receipt"
+      ],
+      "default_inputs": {
+        "domain": "certificate-longevity",
+        "A": 0.4,
+        "B": 0.05,
+        "B_ci_upper": 0.08,
+        "threshold": 0.5,
+        "w_current": 2.5,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_zirconolite_floor]#certificate-longevity"
+    },
+    {
+      "id": "floor_sensor_observability",
+      "capability_id": "floor_sensor_observability",
+      "mode_id": "floor_sensor_observability",
+      "variant": null,
+      "title": "Sensor observability floor estimator",
+      "family": "catalog-tool",
+      "category": "single-axis-floor",
+      "tier": "free",
+      "requires_api_key": false,
+      "description": "Free offline single-axis floor estimator for sensor-observability: computes w*, floor breach, and budget headroom locally.",
+      "theory_anchor": "Single-axis floor law A/w + B with admissible budget w* = A/(threshold^2 - B) and anti-TBC gate.",
+      "channel_switch_route": "local-offline",
+      "required_params": [],
+      "optional_params": [
+        "A",
+        "B",
+        "B_ci_upper",
+        "threshold",
+        "w_current",
+        "anti_tbc_separates"
+      ],
+      "threshold_required": false,
+      "json_callable": true,
+      "stop_rules": [
+        "anti_tbc_separates=false returns CERTIFIED-NO (axis does not convert).",
+        "B_ci_upper > threshold or B > threshold returns CERTIFIED-NO (irreducible floor breach).",
+        "threshold^2 <= B returns THRESHOLD-REQUIRED (no admissible budget)."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "FloorValidity",
+        "EngineRules"
+      ],
+      "default_inputs": {
+        "domain": "sensor-observability",
+        "A": 0.4,
+        "B": 0.05,
+        "B_ci_upper": 0.08,
+        "threshold": 0.5,
+        "w_current": 2.5,
+        "anti_tbc_separates": true
+      },
+      "source_ref": "modes_catalog.json:mcp_tools[ledgerwell_zirconolite_floor]#sensor-observability"
+    },
+    {
+      "id": "e233_boundary_transfer",
+      "capability_id": "e233_boundary_transfer",
+      "mode_id": "carbon_registry_audit",
+      "variant": "back-and-forward",
+      "title": "E233 cross-family boundary transfer coupling",
+      "family": "coupling",
+      "category": "cross-family-e233",
+      "tier": "paid",
+      "requires_api_key": true,
+      "description": "Paid E233 boundary-transfer and registry coupling mode. Verifies predicted_B against B within the 25% relative-gap band (E233 band) alongside double-count, baseline, and floor gates with live Lean 4.36 kernel-signed certification. Requires LEDGERWELL_API_KEY and fails closed with NO-RECEIPT when unset.",
+      "theory_anchor": "A/w + B floor for baseline/permanence, weakest-leg conservation composition, and serial/parity double-count exclusion; E233 boundary transfer band |predicted_B - B| / |B| <= 0.25",
+      "channel_switch_route": "convert_by_channel",
+      "required_params": [
+        "audit_direction",
+        "registry_name",
+        "project_id",
+        "serial_records"
+      ],
+      "optional_params": [
+        "baseline_fit",
+        "commitment_sha256",
+        "predicted_B"
+      ],
+      "threshold_required": true,
+      "json_callable": true,
+      "stop_rules": [
+        "NO-RECEIPT when LEDGERWELL_API_KEY is unset or empty (fail-closed).",
+        "E233-REFUSED when |predicted_B - B| / |B| > 0.25.",
+        "DOUBLE-COUNT-REFUSED or CERTIFIED-NO halts certification without issuing a receipt."
+      ],
+      "lean_version": "4.36",
+      "lean_modules": [
+        "EngineRules",
+        "FloorValidity",
+        "Receipt",
+        "Spatial",
+        "Conservation",
+        "ConservationCheck"
+      ],
+      "default_inputs": {},
+      "source_ref": "modes_catalog.json:carbon_registry_coupling (E233 boundary transfer)"
+    }
+  ]
+}
