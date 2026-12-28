@@ -221,7 +221,7 @@ npx @vscode/vsce package
 ### Publishing workflows (`.github/workflows`)
 
 - `publish-vsmarketplace.yml` — runs on `workflow_dispatch` and `v*` tag pushes. Packages and publishes to the Visual Studio Marketplace via OIDC Trusted Publishing using `npx @vscode/vsce publish --oidc`. Requires Trusted Publishing configured for `trustzeledgers.ledgerwell-predict` on VS Marketplace and `id-token: write` permission (already in workflow).
-- `publish-openvsx.yml` — runs on `v*` tag pushes (and manual `workflow_dispatch`). Publishes with `npx ovsx publish` using repository secret `OVSX_PREDICT_REGISTRATION_CODE` (`--registrationCode`) for a pending trusted publisher registration, falling back to `--trusted-publishing` OIDC once the extension is registered on Open VSX.
+- `publish-openvsx.yml` — runs on `v*` tag pushes (and manual `workflow_dispatch`). Publishes with `npx ovsx publish` using the first configured method: repository secret `OVSX_PAT` (`-p`, for the one-time first publish of a brand-new Open VSX extension), then `OVSX_PREDICT_REGISTRATION_CODE` (`--registrationCode`, for pending trusted publisher registrations on private repositories), otherwise `--trusted-publishing` OIDC once the trusted publisher is registered for `trustzeledgers/ledgerwell-predict` on Open VSX.
 
 ## License
 
