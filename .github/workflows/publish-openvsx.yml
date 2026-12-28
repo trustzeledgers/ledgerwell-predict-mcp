@@ -22,12 +22,4 @@ jobs:
         env:
           OVSX_REGISTRY_URL: https://open-vsx.org
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-          OVSX_PREDICT_REGISTRATION_CODE: ${{ secrets.OVSX_PREDICT_REGISTRATION_CODE }}
-        run: |
-          if [ -n "$OVSX_PAT" ]; then
-            npx ovsx publish ledgerwell-predict-*.vsix -p "$OVSX_PAT" --skip-duplicate
-          elif [ -n "$OVSX_PREDICT_REGISTRATION_CODE" ]; then
-            npx ovsx publish ledgerwell-predict-*.vsix --registrationCode "$OVSX_PREDICT_REGISTRATION_CODE" --skip-duplicate
-          else
-            npx ovsx publish ledgerwell-predict-*.vsix --trusted-publishing --skip-duplicate
-          fi
+        run: npx ovsx publish ledgerwell-predict-*.vsix -p "$OVSX_PAT" --skip-duplicate
