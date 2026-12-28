@@ -1,0 +1,23 @@
+name: Publish to VS Marketplace
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run compile
+      - name: Package check
+        run: npx @vscode/vsce package
+      - name: Publish to Visual Studio Marketplace via OIDC Trusted Publishing
+        run: npx @vscode/vsce publish --oidc --skip-duplicate

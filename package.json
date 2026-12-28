@@ -1,0 +1,91 @@
+{
+  "name": "ledgerwell-predict",
+  "displayName": "LedgerWell Predict",
+  "description": "Lean 4.36 formalized prediction and boundary-transfer MCP server: 16 free offline modes and 36 paid kernel-certified modes.",
+  "version": "0.1.0",
+  "publisher": "trustzeledgers",
+  "license": "MIT",
+  "repository": "https://github.com",
+  "author": "Ledgerwell Verification Services PLC",
+  "engines": {
+    "vscode": "^1.102.0"
+  },
+  "categories": [
+    "AI",
+    "Machine Learning",
+    "Testing",
+    "Other"
+  ],
+  "keywords": [
+    "lean4",
+    "formal-verification",
+    "mcp",
+    "prediction",
+    "boundary-transfer",
+    "ledgerwell"
+  ],
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#05070B",
+    "theme": "dark"
+  },
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:ledgerwellPredict.runFreeMode",
+    "onCommand:ledgerwellPredict.requestCertifiedRun",
+    "onCommand:ledgerwellPredict.inspectCatalog"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "ledgerwellPredict.runFreeMode",
+        "title": "LedgerWell Predict: Run Free Mode"
+      },
+      {
+        "command": "ledgerwellPredict.requestCertifiedRun",
+        "title": "LedgerWell Predict: Request Certified Run"
+      },
+      {
+        "command": "ledgerwellPredict.inspectCatalog",
+        "title": "LedgerWell Predict: Inspect 52-Mode Catalog"
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "ledgerwell-predict.mcp-servers",
+        "label": "LedgerWell Predict"
+      }
+    ],
+    "configuration": {
+      "title": "LedgerWell Predict",
+      "properties": {
+        "ledgerwellPredict.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to a Python 3.10+ executable. Leave empty to use 'python' on Windows or 'python3' on macOS/Linux."
+        },
+        "ledgerwellPredict.mcpServerTimeoutMs": {
+          "type": "number",
+          "default": 30000,
+          "minimum": 5000,
+          "maximum": 300000,
+          "description": "Timeout in milliseconds for local prediction MCP tool calls from commands."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.30",
+    "@types/vscode": "^1.102.0",
+    "@vscode/vsce": "^4.1.1",
+    "ovsx": "1.5.0",
+    "typescript": "^5.4.5"
+  }
+}

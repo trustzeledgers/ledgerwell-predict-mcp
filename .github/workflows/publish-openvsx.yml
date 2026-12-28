@@ -1,0 +1,30 @@
+name: Publish to Open VSX
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run compile
+      - run: npx @vscode/vsce package
+      - name: Publish to Open VSX
+        env:
+          OVSX_REGISTRY_URL: https://open-vsx.org
+          OVSX_PREDICT_REGISTRATION_CODE: ${{ secrets.OVSX_PREDICT_REGISTRATION_CODE }}
+        run: |
+          if [ -n "$OVSX_PREDICT_REGISTRATION_CODE" ]; then
+            npx ovsx publish ledgerwell-predict-*.vsix --registrationCode "$OVSX_PREDICT_REGISTRATION_CODE" --skip-duplicate
+          else
+            npx ovsx publish ledgerwell-predict-*.vsix --trusted-publishing --skip-duplicate
+          fi

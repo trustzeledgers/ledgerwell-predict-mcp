@@ -5,7 +5,7 @@
 [![Glama MCP server](https://img.shields.io/badge/Glama-MCP%20server-2ea44f)](https://glama.ai/mcp/servers/trustzeledgers/ledgerwell-predict-mcp)
 [![VS Marketplace](https://img.shields.io/badge/VS%20Marketplace-ledgerwell--verifiers-0078d4)](https://marketplace.visualstudio.com/items?itemName=trustzeledgers.ledgerwell-verifiers)
 [![Open VSX](https://img.shields.io/badge/Open%20VSX-ledgerwell--verifier-c1605f)](https://open-vsx.org/extension/trustzeledgers/ledgerwell-verifier)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/trustzeledgers/ledgerwell-predict-mcp/blob/main/LICENSE)
 
 Standalone **Model Context Protocol (MCP)** stdio server exposing **52 prediction, floor-boundary, and boundary-transfer capabilities** anchored to **Lean 4.36** formalizations (**0 `sorry`**) from **Ledgerwell Verification Services PLC**:
 
@@ -195,6 +195,34 @@ LICENSE                            # MIT License (Ledgerwell Verification Servic
 README.md                          # This file
 ```
 
+## VS Code Extension Wrapper (`ledgerwell-predict`)
+
+This repository also packages a lightweight VS Code extension (`package.json`: publisher `trustzeledgers`, name `ledgerwell-predict`, version `0.1.0`, license `MIT`) that bundles both `mcp/ledgerwell_predict_mcp.py` and `bundled/predict_catalog.json` directly inside the `.vsix` so it works out of the box.
+
+- **MCP registration:** Registers a VS Code MCP server definition provider (`ledgerwell-predict.mcp-servers`) exposing `LedgerWell Predict (16 Free / 36 Paid)` over stdio to VS Code MCP / Copilot tools. All 16 free modes work with zero API key; the 36 paid modes stay fail-closed `NO-RECEIPT` without `LEDGERWELL_API_KEY` in the environment.
+- **Commands (Command Palette):**
+  - `LedgerWell Predict: Run Free Mode` — pick one of the 16 free modes, optionally enter JSON input overrides, and inspect the deterministic offline result.
+  - `LedgerWell Predict: Request Certified Run` — pick one of the 36 paid modes; with `LEDGERWELL_API_KEY` set you can copy the canonical request envelope, without it you get the fail-closed `NO-RECEIPT` gate.
+  - `LedgerWell Predict: Inspect 52-Mode Catalog` — loads all 52 capabilities over MCP and lets you inspect full JSON, free-only, or paid-only listings.
+- **Settings:**
+  - `ledgerwellPredict.pythonPath` — optional path to a Python 3.10+ executable (defaults to `python` on Windows and `python3` on macOS/Linux).
+  - `ledgerwellPredict.mcpServerTimeoutMs` — local tool call timeout (default `30000` ms).
+
+### Build and package the extension locally
+
+Requires Node.js 20+ and Python 3.10+.
+
+```bash
+npm ci
+npm run compile
+npx @vscode/vsce package
+```
+
+### Publishing workflows (`.github/workflows`)
+
+- `publish-vsmarketplace.yml` — runs on `workflow_dispatch` and `v*` tag pushes. Packages and publishes to the Visual Studio Marketplace via OIDC Trusted Publishing using `npx @vscode/vsce publish --oidc`. Requires Trusted Publishing configured for `trustzeledgers.ledgerwell-predict` on VS Marketplace and `id-token: write` permission (already in workflow).
+- `publish-openvsx.yml` — runs on `v*` tag pushes (and manual `workflow_dispatch`). Publishes with `npx ovsx publish` using repository secret `OVSX_PREDICT_REGISTRATION_CODE` (`--registrationCode`) for a pending trusted publisher registration, falling back to `--trusted-publishing` OIDC once the extension is registered on Open VSX.
+
 ## License
 
-MIT License — Copyright (c) 2026 **Ledgerwell Verification Services PLC**. See [LICENSE](LICENSE).
+MIT License — Copyright (c) 2026 **Ledgerwell Verification Services PLC**. See [LICENSE](https://github.com/trustzeledgers/ledgerwell-predict-mcp/blob/main/LICENSE).
